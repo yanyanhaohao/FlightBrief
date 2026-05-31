@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 
+import '../models/custom_route_template.dart';
+import '../models/custom_waypoint.dart';
 import '../models/favorite.dart';
 import '../models/saved_route.dart';
 
@@ -15,6 +17,8 @@ class AppLocalStore {
   static const _savedRoutesFile = 'saved_routes.json';
   static const _watchStateFile = 'weather_watch_state.json';
   static const _settingsFile = 'app_settings.json';
+  static const _customWaypointsFile = 'custom_waypoints.json';
+  static const _customRouteTemplatesFile = 'custom_route_templates.json';
 
   Future<File> _file(String name) async {
     final dir = await getApplicationDocumentsDirectory();
@@ -102,5 +106,43 @@ class AppLocalStore {
     } catch (_) {}
     j['languageCode'] = code;
     await (await _file(_settingsFile)).writeAsString(jsonEncode(j));
+  }
+
+  Future<List<CustomWaypoint>> loadCustomWaypoints() async {
+    try {
+      final text = await (await _file(_customWaypointsFile)).readAsString();
+      final j = jsonDecode(text) as Map<String, dynamic>;
+      final list = j['waypoints'] as List<dynamic>? ?? [];
+      return list.map((e) => CustomWaypoint.fromJson(e as Map<String, dynamic>)).toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> saveCustomWaypoints(List<CustomWaypoint> items) async {
+    final payload = {
+      'version': 1,
+      'waypoints': items.map((w) => w.toJson()).toList(),
+    };
+    await (await _file(_customWaypointsFile)).writeAsString(jsonEncode(payload));
+  }
+
+  Future<List<CustomRouteTemplate>> loadCustomRouteTemplates() async {
+    try {
+      final text = await (await _file(_customRouteTemplatesFile)).readAsString();
+      final j = jsonDecode(text) as Map<String, dynamic>;
+      final list = j['routes'] as List<dynamic>? ?? [];
+      return list.map((e) => CustomRouteTemplate.fromJson(e as Map<String, dynamic>)).toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> saveCustomRouteTemplates(List<CustomRouteTemplate> items) async {
+    final payload = {
+      'version': 1,
+      'routes': items.map((r) => r.toJson()).toList(),
+    };
+    await (await _file(_customRouteTemplatesFile)).writeAsString(jsonEncode(payload));
   }
 }

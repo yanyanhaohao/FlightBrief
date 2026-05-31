@@ -2,20 +2,23 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../models/custom_route_template.dart';
 import '../models/favorite.dart';
 import '../l10n/app_strings.dart';
 import '../services/locale_service.dart';
 import '../models/saved_route.dart';
 import '../models/sigmet_models.dart';
-import '../services/airport_geo.dart';
 import '../services/airport_resolver.dart';
 import '../services/auth_api.dart';
 import '../services/awc_client.dart';
 import '../services/favorites_store.dart';
 import '../services/saved_routes_store.dart';
 import '../services/weather_alert_service.dart';
+import '../services/custom_route_store.dart';
+import '../services/route_point_resolver.dart';
 import '../widgets/airport_autocomplete_field.dart';
-import '../widgets/airport_search_field.dart';
+import '../widgets/route_point_search_field.dart';
+import 'import_route_config_screen.dart';
 import 'favorites_screen.dart';
 import 'saved_routes_screen.dart';
 import 'sigmet_result_screen.dart';
@@ -37,7 +40,7 @@ class _QueryScreenState extends State<QueryScreen> with WidgetsBindingObserver {
   final _icao = TextEditingController();
   final _routeSearch = TextEditingController();
   final _awc = AwcClient();
-  final _geo = AirportGeoService();
+  final _routeResolver = RoutePointResolver();
   late final FavoritesStore _favoritesStore = FavoritesStore(auth: widget.guestMode ? null : widget.auth);
   final _savedRoutesStore = SavedRoutesStore();
 
@@ -48,6 +51,7 @@ class _QueryScreenState extends State<QueryScreen> with WidgetsBindingObserver {
 
   List<FavoriteAirport> _favorites = [];
   List<SavedRoute> _savedRoutes = [];
+  List<CustomRouteTemplate> _configRoutes = [];
   String _username = '';
   Timer? _alertTimer;
 
@@ -64,6 +68,7 @@ class _QueryScreenState extends State<QueryScreen> with WidgetsBindingObserver {
     _loadUser();
     _loadFavorites();
     _loadSavedRoutes();
+    _loadConfigRoutes();
     _alertTimer = Timer.periodic(const Duration(minutes: 5), (_) => _runWeatherAlertCheck());
   }
 
@@ -188,33 +193,69 @@ class _QueryScreenState extends State<QueryScreen> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _addRouteAirport(AirportEntry entry) async {
+  Future<void> _loadConfigRoutes() async {
+    try {
+      await RouteCustomData.waypoints.reload();
+      await RouteCustomData.routes.reload();
+      final items = await RouteCustomData.routes.list();
+      if (mounted) setState(() => _configRoutes = items);
+    } catch (_) {}
+  }
+
+  Future<void> _openImportConfig() async {
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const ImportRouteConfigScreen()),
+    );
+    if (changed == true) await _loadConfigRoutes();
+  }
+
+  Future<void> _loadConfigRoute(CustomRouteTemplate template) async {
+    final l = L10n.of(context);
+    setState(() {
+      _routeBusy = true;
+      _routeError = null;
+    });
+    try {
+      final r = await _routeResolver.resolveRouteTemplate(template.pointRefs, l);
+      if (r.errors.isNotEmpty) {
+        setState(() => _routeError = l.routeTemplateResolveFailed(r.errors.join(', ')));
+        return;
+      }
+      setState(() {
+        _routeWaypoints
+          ..clear()
+          ..addAll(r.waypoints);
+      });
+    } finally {
+      if (mounted) setState(() => _routeBusy = false);
+    }
+  }
+
+  Future<void> _addRoutePoint(RoutePointOption option) async {
     final l = L10n.of(context);
     if (_routeWaypoints.length >= _maxRoutePoints) {
       setState(() => _routeError = l.maxRoutePointsN(_maxRoutePoints));
-      return;
-    }
-    if (_routeWaypoints.any((w) => w.icao == entry.icao)) {
-      setState(() => _routeError = l.airportAlreadyOnRoute);
       return;
     }
     setState(() {
       _routeBusy = true;
       _routeError = null;
     });
-    final wp = await airportEntryToWaypoint(entry, _geo, preferEnglish: l.isEn);
-    if (!mounted) return;
-    if (wp == null) {
-      setState(() {
-        _routeBusy = false;
-        _routeError = l.coordsFetchFailed(entry.icao);
-      });
-      return;
+    try {
+      final wp = await _routeResolver.resolveOption(option, l);
+      if (!mounted) return;
+      if (wp == null) {
+        setState(() => _routeError = l.coordsFetchFailed(option.code(l)));
+        return;
+      }
+      if (_routeWaypoints.any((w) => w.icao == wp.icao)) {
+        setState(() => _routeError = l.pointAlreadyOnRoute);
+        return;
+      }
+      setState(() => _routeWaypoints.add(wp));
+    } finally {
+      if (mounted) setState(() => _routeBusy = false);
     }
-    setState(() {
-      _routeWaypoints.add(wp);
-      _routeBusy = false;
-    });
   }
 
   void _removeRouteWaypoint(int index) {
@@ -400,6 +441,32 @@ class _QueryScreenState extends State<QueryScreen> with WidgetsBindingObserver {
           const SizedBox(height: 28),
           const Divider(height: 32),
           _SectionHeader(title: l.sectionRouteWx),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: _routeBusy ? null : _openImportConfig,
+              icon: const Icon(Icons.upload_file, size: 18),
+              label: Text(l.importConfig),
+            ),
+          ),
+          if (_configRoutes.isNotEmpty) ...[
+            Text(l.configRoutes, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: _configRoutes
+                  .map(
+                    (r) => ActionChip(
+                      avatar: const Icon(Icons.route, size: 18),
+                      label: Text(r.name.isNotEmpty ? r.name : r.id),
+                      onPressed: _routeBusy ? null : () => _loadConfigRoute(r),
+                    ),
+                  )
+                  .toList(),
+            ),
+            const SizedBox(height: 12),
+          ],
           if (_savedRoutes.isNotEmpty) ...[
             Row(
               children: [
@@ -434,9 +501,14 @@ class _QueryScreenState extends State<QueryScreen> with WidgetsBindingObserver {
               return Card(
                 margin: const EdgeInsets.only(bottom: 8),
                 child: ListTile(
-                  leading: CircleAvatar(child: Text('${i + 1}')),
+                  leading: CircleAvatar(
+                    child: Icon(
+                      w.icao.startsWith('@') ? Icons.place : Icons.flight,
+                      size: 20,
+                    ),
+                  ),
                   title: Text(w.label),
-                  subtitle: Text('${w.lat.toStringAsFixed(2)}°, ${w.lon.toStringAsFixed(2)}°'),
+                  subtitle: Text('${w.icao} · ${w.lat.toStringAsFixed(2)}°, ${w.lon.toStringAsFixed(2)}°'),
                   trailing: IconButton(
                     icon: const Icon(Icons.close),
                     onPressed: _routeBusy ? null : () => _removeRouteWaypoint(i),
@@ -445,9 +517,13 @@ class _QueryScreenState extends State<QueryScreen> with WidgetsBindingObserver {
               );
             }),
           if (_routeWaypoints.length < _maxRoutePoints)
-            AirportSearchField(
+            RoutePointSearchField(
               controller: _routeSearch,
-              onSelected: _addRouteAirport,
+              resolver: _routeResolver,
+              onSelected: (option) {
+                _routeSearch.clear();
+                _addRoutePoint(option);
+              },
               enabled: !_routeBusy,
               busy: _routeBusy,
             ),

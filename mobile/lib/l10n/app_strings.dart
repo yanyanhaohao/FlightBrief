@@ -36,6 +36,31 @@ class AppStrings {
       ? 'SIGMET / PIREP from AWC; network required. PIREPs are dense over US/N Atlantic, sparse in Asia. Routes stored on device only.'
       : 'SIGMET / PIREP 数据来自 AWC；需联网。PIREP 在北美/北大西洋较密，亚洲可能较少。保存的航路仅存在本机。';
 
+  String get routePointSearchHint =>
+      isEn ? 'ICAO / airport name / @N001 custom point' : 'ICAO / 机场名 / @N001 自定义导航点';
+  String get importRouteConfigTitle => isEn ? 'Import route config' : '导入航路配置';
+  String get importTabWaypoints => isEn ? 'Waypoints (@…)' : '导航点 (@…)';
+  String get importTabRoutes => isEn ? 'Route plans' : '航线计划';
+  String get importWaypointsHelp => isEn
+      ? 'Custom nav points for routes only. ID: @ + 1–8 chars (A–Z, 0–9, _). Lines: ID, NAME, LAT, LON.'
+      : '仅用于航路航线的自定义导航点。ID：@ + 1–8 位（A–Z、0–9、_）。每行：ID, 名称, 纬度, 经度。';
+  String get importRoutesHelp => isEn
+      ? 'Route ID 1–6 chars; name ≤ 6 chars. Points: ICAO or @ waypoint. Same ID overwrites on import.'
+      : '航线 ID 1–6 位；名称 ≤ 6 字。航路点：ICAO 或 @ 导航点。相同 ID 导入时覆盖。';
+  String get importLoadExample => isEn ? 'Load example' : '载入示例';
+  String get importPasteHint => isEn ? 'Paste config text here…' : '在此粘贴配置文本…';
+  String get importValidate => isEn ? 'Validate' : '校验';
+  String get importConfirm => isEn ? 'Import' : '导入';
+  String importPreviewWaypoints(int n) => isEn ? 'OK — $n waypoint(s) ready to import' : '校验通过 — 可导入 $n 个导航点';
+  String importPreviewRoutes(int n) => isEn ? 'OK — $n route(s) ready to import' : '校验通过 — 可导入 $n 条航线';
+  String importWaypointsDone(int n) => isEn ? 'Imported $n waypoint(s)' : '已导入 $n 个导航点';
+  String importRoutesDone(int n) => isEn ? 'Imported $n route(s)' : '已导入 $n 条航线';
+  String get configRoutes => isEn ? 'Config routes' : '配置航线';
+  String get importConfig => isEn ? 'Import config' : '导入配置';
+  String get pointAlreadyOnRoute => isEn ? 'Point already on route' : '该点已在航路中';
+  String routeTemplateResolveFailed(String refs) =>
+      isEn ? 'Cannot resolve route points: $refs' : '无法解析航路点：$refs';
+
   String maxRoutePointsN(int n) => isEn ? 'At most $n waypoints' : '最多 $n 个航路点';
   String get airportAlreadyOnRoute => isEn ? 'Airport already on route' : '该机场已在航路中';
   String coordsFetchFailed(String icao) =>

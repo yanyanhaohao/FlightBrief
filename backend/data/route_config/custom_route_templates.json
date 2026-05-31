@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "routes": [
+    {
+      "id": "BJSH01",
+      "name": "京沪",
+      "pointRefs": ["@N001", "ZBAA", "ZSPD"]
+    },
+    {
+      "id": "TEST1",
+      "name": "双点",
+      "pointRefs": ["ZGGG", "ZUCK"]
+    }
+  ]
+}
