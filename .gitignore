@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+auth.db
+.env
+*.db
+
+# Flutter
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+
+*.apk
+taf-metar-mobile-release.apk
+backend/.env
+**/.venv/

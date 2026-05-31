@@ -1,0 +1,390 @@
+import 'package:flutter/material.dart';
+
+/// UI strings for zh / en.
+class AppStrings {
+  const AppStrings(this.languageCode);
+
+  final String languageCode;
+
+  bool get isEn => languageCode == 'en';
+
+  String get appName => isEn ? 'AvBrief' : '航报通';
+  String get languageSwitchToEn => 'EN';
+  String get languageSwitchToZh => '中文';
+
+  String get favorites => isEn ? 'Favorites' : '关注机场';
+  String get logout => isEn ? 'Log out' : '退出';
+  String get manage => isEn ? 'Manage' : '管理';
+  String get sectionAirportWx => isEn ? 'Airport (METAR/TAF)' : '空港航站（METAR/TAF）';
+  String get myFavorites => isEn ? 'My favorites' : '我的关注';
+  String get icaoOrNameLabel => isEn ? 'ICAO or airport name' : 'ICAO 或机场名称';
+  String get icaoOrNameHint => isEn ? 'Heathrow, JFK, CTU, Chengdu…' : '双流、成都、CTU、Chengdu …';
+  String get queryAirportWx => isEn ? 'Query airport wx' : '查询机场报';
+  String get sectionRouteWx => isEn ? 'Route (SIGMET / PIREP)' : '航路航线（SIGMET / PIREP）';
+  String get myRoutes => isEn ? 'My routes' : '我的航路';
+  String routeHelp(int maxPoints) => isEn
+      ? 'Add 2–$maxPoints airports as waypoints. Results show SIGMET decode and PIREP/AIREP symbols on the map.'
+      : '添加 2–$maxPoints 个机场作为航路点，查询后查看地图、SIGMET 解读与 PIREP/AIREP 符号。';
+  String get noRouteWaypoints => isEn ? 'No waypoints yet' : '尚未添加航路点';
+  String routeBuffer(int nm) => isEn ? 'Route buffer: $nm NM' : '航路缓冲区：$nm NM';
+  String get queryRouteWx => isEn ? 'Query route wx' : '查询航路天气';
+  String get saveRoute => isEn ? 'Save route' : '保存航路';
+  String get unsaveRoute => isEn ? 'Remove saved route' : '取消保存航路';
+  String get routeSaved => isEn ? 'Route saved' : '已保存航路';
+  String get routeUnsaved => isEn ? 'Saved route removed' : '已取消保存航路';
+  String get routeDataNote => isEn
+      ? 'SIGMET / PIREP from AWC; network required. PIREPs are dense over US/N Atlantic, sparse in Asia. Routes stored on device only.'
+      : 'SIGMET / PIREP 数据来自 AWC；需联网。PIREP 在北美/北大西洋较密，亚洲可能较少。保存的航路仅存在本机。';
+
+  String maxRoutePointsN(int n) => isEn ? 'At most $n waypoints' : '最多 $n 个航路点';
+  String get airportAlreadyOnRoute => isEn ? 'Airport already on route' : '该机场已在航路中';
+  String coordsFetchFailed(String icao) =>
+      isEn ? 'Cannot get coordinates for $icao (AWC)' : '无法获取 $icao 坐标（AWC）';
+  String get needTwoWaypointsToSave => isEn ? 'Need at least 2 waypoints to save' : '至少 2 个航路点才能保存';
+  String get needTwoWaypointsToQuery => isEn ? 'Add at least 2 waypoints' : '请至少添加 2 个航路点';
+
+  String selectedNote(String label) => isEn ? 'Selected: $label' : '已选择：$label';
+  String identifiedNote(String label) => isEn ? 'Identified: $label' : '已识别：$label';
+  String identifiedByIata(String iata, String label) =>
+      isEn ? 'Matched IATA $iata: $label' : '已按 IATA $iata 识别：$label';
+
+  List<String> airportHintExamples() => isEn
+      ? [
+          'Global ICAO: OERK, KJFK, EGLL',
+          'IATA: RUH, JFK, CTU',
+          'Chinese: 成都, 上海, 利雅得',
+          'English: Chengdu, Heathrow',
+        ]
+      : [
+          '全球 ICAO：OERK、KJFK、EGLL',
+          'IATA：RUH、JFK、CTU',
+          '中文：成都、上海、利雅得、双流',
+          '英文：Chengdu、Heathrow',
+        ];
+
+  String get airportSearchHint => isEn ? 'ICAO / name / Chinese' : 'ICAO / 名称 / 中文';
+  String get addRouteWaypoint => isEn ? 'Add waypoint' : '添加航路点';
+
+  String get searchInputEmpty =>
+      isEn ? 'Enter ICAO, IATA, or airport name (Chinese/English)' : '请输入 ICAO、IATA 或机场名称（中/英文）';
+  String iataNotFound(String code) => isEn ? 'IATA code $code not found' : '未找到 IATA 代码 $code';
+  String ambiguousAirports(String query, int count) =>
+      isEn ? '"$query" matches $count airports — choose one:' : '「$query」匹配 $count 个机场，请选择：';
+  String airportNotFound(String query) => isEn
+      ? 'No match for "$query". Try ICAO (OERK), IATA (RUH), city/airport name in Chinese or English.'
+      : '未识别「$query」。可试 ICAO（如 OERK）、IATA（RUH）、中文城市/机场名（如 成都、双流）或英文名称';
+  String get invalidIcao => isEn ? 'Invalid ICAO code' : '无效的 ICAO';
+
+  String airportWxTitle(String icao) => isEn ? 'Airport · $icao' : '机场报 · $icao';
+  String get addFavorite => isEn ? 'Add to favorites' : '加入关注';
+  String get removeFavorite => isEn ? 'Remove favorite' : '取消关注';
+  String get favoriteAdded => isEn ? 'Added to favorites' : '已加入关注';
+  String get favoriteRemoved => isEn ? 'Removed from favorites' : '已取消关注';
+  String get awcLocalDecodeNote =>
+      isEn ? 'Data from AviationWeather.gov, decoded on device.' : '数据来自 AviationWeather.gov，手机本地解码。';
+  String get noMetarTaf => isEn ? 'No METAR / TAF received' : '未获取到 METAR / TAF 数据';
+  String get obsTime => isEn ? 'Obs' : '观测';
+  String get issueTime => isEn ? 'Issue' : '发报';
+  String get wind => isEn ? 'Wind' : '风';
+  String get visibility => isEn ? 'Visibility' : '能见度';
+  String get weather => isEn ? 'Weather' : '天气';
+  String get clouds => isEn ? 'Clouds' : '云';
+  String get tempDew => isEn ? 'Temp / dewpoint' : '气温 / 露点';
+  String get altimeter => isEn ? 'Altimeter' : '气压';
+  String get flightRules => isEn ? 'Flight category' : '飞行规则';
+  String get baseWind => isEn ? 'Base wind' : 'BASE 风';
+  String get changeGroups => isEn ? 'Change groups' : '变化组';
+  String get rawReport => isEn ? 'Raw text' : '原始报文';
+
+  String get favoritesTitle => isEn ? 'Favorite airports' : '关注机场';
+  String get favoritesLocalNote => isEn ? 'Favorites are stored on this device.' : '关注列表保存在本手机。';
+  String get weatherAlerts => isEn ? 'Significant wx alerts' : '重要天气通知';
+  String get weatherAlertsDesc => isEn
+      ? 'Notify when a favorite METAR is MVFR or worse, or reports TS/FG etc. Checks AWC when app is open (~every 5 min).'
+      : '关注机场 METAR 出现 MVFR 及以下或雷暴、大雾等时推送；直连 AWC，无需后台。App 打开或回到前台时检查，前台约每 5 分钟再查一次。';
+  String get notificationPermissionHint =>
+      isEn ? 'Allow notifications in system settings' : '请在系统设置中允许通知权限';
+  String get addFavoriteField => isEn ? 'Add favorite' : '添加关注';
+  String get addToFavoritesList => isEn ? 'Add to list' : '添加到关注列表';
+  String get noFavorites => isEn ? 'No favorite airports' : '暂无关注机场';
+  String favoriteAddedLabel(String label) => isEn ? 'Following $label' : '已关注 $label';
+
+  String get savedRoutesTitle => isEn ? 'Saved routes' : '保存的航路';
+  String get savedRoutesNote =>
+      isEn ? 'Routes are stored on device and available from the home screen.' : '航路保存在本手机，与关注机场一样可在首页快速选用。';
+  String get noSavedRoutes => isEn ? 'No saved routes' : '暂无保存的航路';
+  String get delete => isEn ? 'Delete' : '删除';
+  String routeSubtitle(String summary, int nm) =>
+      isEn ? '$summary · buffer $nm NM' : '$summary · 缓冲区 $nm NM';
+
+  String get refresh => isEn ? 'Refresh' : '重新查询';
+  String get routeWxDecode => isEn ? 'Route wx decode' : '航路天气解读';
+  String get queryProgressHint => isEn
+      ? 'Plane position on map shows progress · Remote routes may take 30–90 s'
+      : '飞机沿航路移动表示查询进度 · 远程航路约需 30–90 秒';
+  String get queryingRouteWx => isEn ? 'Querying route weather…' : '正在查询航路天气';
+  String get stepSigmet => isEn ? 'SIGMET data' : 'SIGMET 数据';
+  String get stepPirep => isEn ? 'PIREP / AIREP' : 'PIREP / AIREP';
+  String get stepMatch => isEn ? 'Route matching' : '航路匹配';
+  String queryProgressDetail(int pct) => isEn
+      ? 'The plane on the map shows progress ($pct%). Data from AWC overseas servers — keep network connected.'
+      : '上方地图中，小飞机沿航路飞行位置对应当前进度（$pct%）。数据来自 AWC 海外服务器，请保持网络畅通。';
+  String get connectingAwc => isEn ? 'Connecting to AWC…' : '正在连接 AWC…';
+  String get matchingCorridor => isEn ? 'Matching route corridor…' : '正在匹配航路缓冲区…';
+  String get queryComplete => isEn ? 'Complete' : '查询完成';
+  String sigmetSegment(int i, int total) => isEn ? 'SIGMET segment $i/$total' : 'SIGMET 分区 $i/$total';
+  String get sigmetDone => isEn ? 'SIGMET complete' : 'SIGMET 完成';
+  String pirepSegment(int i, int total) => isEn ? 'PIREP/AIREP segment $i/$total' : 'PIREP/AIREP 分区 $i/$total';
+  String get pirepDone => isEn ? 'PIREP/AIREP complete' : 'PIREP/AIREP 完成';
+  String get noSigmetMatch => isEn ? 'No matching SIGMET' : '暂无匹配的 SIGMET';
+  String get awcSourceLine => isEn ? 'AWC isigmet + pirep' : 'AWC isigmet + pirep';
+  String get prevReport => isEn ? 'Previous' : '上一条';
+  String get nextReport => isEn ? 'Next' : '下一条';
+  String get close => isEn ? 'Close' : '关闭';
+  String get urgentPirepTitle => isEn ? 'Urgent pilot report' : '紧急飞行员报告';
+  String get flightCategoryHelp => isEn ? 'Flight category help' : '飞行类别说明';
+  String get pirepTypeLabelField => isEn ? 'Type' : '类型';
+  String get position => isEn ? 'Position' : '位置';
+  String get aircraft => isEn ? 'Aircraft' : '机型';
+  String get station => isEn ? 'Station' : '关联台站';
+  String distanceFromRouteNm(int nm) => isEn ? '~$nm NM from route' : '距航路约 $nm NM';
+
+  String awcNoDataFor(String code) =>
+      isEn ? 'No METAR/TAF for $code (AWC has no data)' : '未找到 $code 的 METAR/TAF（AWC 暂无数据）';
+  String awcRequestFailed(int code) =>
+      isEn ? 'AWC request failed ($code)' : 'AWC 请求失败: $code';
+  String get sigmetNetworkTimeout => isEn
+      ? 'SIGMET request failed: network timeout. Check connection and retry.'
+      : 'SIGMET 请求失败：网络超时，请检查网络后重试';
+  String get sigmetHttp504 => isEn
+      ? 'AWC timed out (504). Retried by route segment — try another network or retry later.'
+      : 'AWC 服务器响应超时（504）。已按航路分区重试；请换 WiFi 或稍后再试';
+  String sigmetHttpUnavailable(int code) => isEn
+      ? 'AWC temporarily unavailable ($code). Retry later.'
+      : 'AWC 服务暂时不可用（$code），请稍后再试';
+  String sigmetRequestFailed(int code) =>
+      isEn ? 'SIGMET request failed ($code)' : 'SIGMET 请求失败（$code）';
+  String get pirepNetworkTimeout =>
+      isEn ? 'PIREP request failed: network timeout' : 'PIREP 请求失败：网络超时';
+  String get pirepHttp504 => isEn ? 'AWC PIREP timed out (504)' : 'AWC PIREP 响应超时（504）';
+  String pirepHttpUnavailable(int code) => isEn
+      ? 'AWC PIREP temporarily unavailable ($code)'
+      : 'AWC PIREP 服务暂时不可用（$code）';
+  String pirepRequestFailed(int code) =>
+      isEn ? 'PIREP request failed ($code)' : 'PIREP 请求失败（$code）';
+  String get networkError => isEn
+      ? 'Network error. Check emulator/device internet and retry.'
+      : '网络异常，请检查模拟器/手机网络后重试。';
+  String get awcNetworkTimeout => isEn
+      ? 'AWC request timed out. Check network and retry.'
+      : 'AWC 请求超时，请检查网络后重试。';
+
+  String labelColon(String label, String value) => isEn ? '$label: $value' : '$label：$value';
+
+  String friendlyError(Object e) {
+    final s = e.toString();
+    if (s.startsWith('FormatException: ')) return s.substring('FormatException: '.length);
+    if (s.startsWith('StateError: ')) return s.substring('StateError: '.length);
+    if (s.startsWith('Exception: ')) return s.substring('Exception: '.length);
+    final lower = s.toLowerCase();
+    if (lower.contains('socket') ||
+        lower.contains('failed host lookup') ||
+        lower.contains('network is unreachable') ||
+        lower.contains('connection timed out') ||
+        lower.contains('connection refused') ||
+        lower.contains('internet_disconnected') ||
+        lower.contains('network error')) {
+      return networkError;
+    }
+    if (lower.contains('timeout')) return awcNetworkTimeout;
+    return s;
+  }
+
+  String routeInfoLine({
+    required int sigmetHits,
+    required int sigmetActive,
+    required int pirepHits,
+    required int pirepFetched,
+    required int pirepLocs,
+    required int pirepHazard,
+    required int bufferNm,
+    required bool pirepOverlap,
+  }) {
+    final parts = <String>[];
+    if (sigmetHits > 0) {
+      parts.add(isEn
+          ? 'SIGMET $sigmetHits (active $sigmetActive)'
+          : 'SIGMET $sigmetHits 条（有效 $sigmetActive 条）');
+    } else {
+      parts.add(isEn ? 'SIGMET none (active $sigmetActive)' : 'SIGMET 无匹配（有效 $sigmetActive 条）');
+    }
+    if (pirepHits > 0) {
+      final overlap = pirepOverlap ? (isEn ? ' · $pirepLocs loc (spread)' : ' · $pirepLocs 处（同位置已散开）') : '';
+      final hazard = pirepHazard > 0
+          ? (isEn ? ' ($pirepHazard with icing/turb)' : '（$pirepHazard 条含积冰/颠簸等）')
+          : '';
+      parts.add(isEn ? 'PIREP/AIREP $pirepHits$overlap$hazard' : 'PIREP/AIREP $pirepHits 条$overlap$hazard');
+    } else {
+      parts.add(isEn
+          ? 'PIREP/AIREP none (fetched $pirepFetched in 6h)'
+          : 'PIREP/AIREP 无匹配（近 6h 共取 $pirepFetched 条）');
+    }
+    final tail = isEn ? ' · buffer $bufferNm NM · tap map symbols' : ' · 缓冲区 $bufferNm NM · 点地图符号查看';
+    return '${parts.join(' · ')}$tail';
+  }
+
+  String hazardLabel(String hazard, {String qualifier = ''}) {
+    const zh = {
+      'TURB': '颠簸', 'ICE': '积冰', 'TS': '雷暴', 'VA': '火山灰', 'TC': '热带气旋',
+      'MTW': '山地波', 'CLD': '云', 'IFR': 'IFR 条件', 'CONVECTIVE': '对流', 'WS': '风切变',
+    };
+    const en = {
+      'TURB': 'Turbulence', 'ICE': 'Icing', 'TS': 'Thunderstorm', 'VA': 'Volcanic ash',
+      'TC': 'Tropical cyclone', 'MTW': 'Mountain wave', 'CLD': 'Cloud', 'IFR': 'IFR conditions',
+      'CONVECTIVE': 'Convective', 'WS': 'Wind shear',
+    };
+    final map = isEn ? en : zh;
+    final base = map[hazard.toUpperCase()] ?? hazard;
+    final q = qualifierLabel(qualifier);
+    if (q.isEmpty) return base;
+    return isEn ? '$base ($q)' : '$base（$q）';
+  }
+
+  String qualifierLabel(String q) {
+    switch (q.toUpperCase()) {
+      case 'SEV': return isEn ? 'severe' : '严重';
+      case 'MOD': return isEn ? 'moderate' : '中等';
+      case 'EMBD': return isEn ? 'embedded' : '云内嵌';
+      case 'ISOL': return isEn ? 'isolated' : '孤立';
+      case 'FRQ': return isEn ? 'frequent' : '频繁';
+      case 'OBSC': return isEn ? 'obscured' : '遮蔽';
+      default: return q;
+    }
+  }
+
+  String sigmetAltitudeRange(int? baseFt, int? topFt) {
+    if (baseFt != null && topFt != null) {
+      return 'FL${(baseFt / 100).round()}–FL${(topFt / 100).round()} (${baseFt}–$topFt ft)';
+    }
+    if (topFt != null) return isEn ? 'To FL${(topFt / 100).round()}' : '至 FL${(topFt / 100).round()}';
+    if (baseFt != null) return isEn ? 'From FL${(baseFt / 100).round()}' : '自 FL${(baseFt / 100).round()} 起';
+    return isEn ? 'Altitude not stated' : '高度未注明';
+  }
+
+  String sigmetValidity(DateTime from, DateTime to, bool active) {
+    final status = active
+        ? (isEn ? 'active now' : '当前有效')
+        : (isEn ? 'expired or not yet valid' : '已过期或未生效');
+    return '${_fmt(from)} – ${_fmt(to)} UTC ($status)';
+  }
+
+  String sigmetMovement(int? dir, int? spd) {
+    if (dir == null && spd == null) return '';
+    final d = dir != null ? '$dir°' : '—';
+    final s = spd != null ? '$spd kt' : '—';
+    return isEn ? 'Movement $d at $s' : '移动方向 $d，速度 $s';
+  }
+
+  String get fir => isEn ? 'FIR' : '飞行情报区';
+  String get seriesId => isEn ? 'Series' : '编号';
+  String get hazardWx => isEn ? 'Hazard' : '危险天气';
+  String get affectedAlt => isEn ? 'Affected altitudes' : '影响高度';
+  String get validity => isEn ? 'Validity' : '有效期';
+  String get awcReceived => isEn ? 'AWC receipt' : 'AWC 接收';
+  String kindSummaryWaypointInside() => isEn ? 'Waypoint inside warning area' : '航路点落在警告区内';
+  String kindSummaryRouteCrosses() => isEn ? 'Route segment crosses warning' : '航路段穿过警告区';
+
+  String pirepTypeLabel({required bool urgent, required bool airep}) {
+    if (urgent) return isEn ? 'Urgent PIREP' : '紧急 PIREP';
+    if (airep) return isEn ? 'AIREP (auto)' : 'AIREP（自动报）';
+    return isEn ? 'PIREP (pilot)' : 'PIREP（飞行员报）';
+  }
+
+  String intensityLabel(String s) {
+    switch (s.toUpperCase()) {
+      case 'NEG': return isEn ? 'none' : '无';
+      case 'TRACE': return isEn ? 'trace' : '微量';
+      case 'LGT': return isEn ? 'light' : '轻度';
+      case 'MOD': return isEn ? 'moderate' : '中度';
+      case 'SEV': return isEn ? 'severe' : '严重';
+      default: return s.isEmpty ? '—' : s;
+    }
+  }
+
+  String pirepFlLevel(int? fltLvl, String fltLvlType) {
+    if (fltLvl == null) return isEn ? 'Altitude not stated' : '高度未注明';
+    final fl = (fltLvl / 100).round();
+    final type = fltLvlType.isNotEmpty ? ' · $fltLvlType' : '';
+    return 'FL$fl (${fltLvl}00 ft)$type';
+  }
+
+  String pirepIcingLine(bool has, String i1, String type1, int? bas, int? top, String i2) {
+    if (!has) return isEn ? 'Icing: none reported' : '积冰：无报告';
+    final parts = <String>[];
+    if (i1.isNotEmpty) {
+      parts.add('${intensityLabel(i1)}${type1.isNotEmpty ? ' · $type1' : ''}');
+      if (bas != null || top != null) {
+        parts.add(isEn ? 'layer ${bas ?? '?'}-${top ?? '?'} (100 ft)' : '层 ${bas ?? '?'}-${top ?? '?'}（百英尺）');
+      }
+    }
+    if (i2.isNotEmpty && i2.toUpperCase() != i1.toUpperCase()) {
+      parts.add(isEn ? '(alt) ${intensityLabel(i2)}' : '（备）${intensityLabel(i2)}');
+    }
+    return isEn ? 'Icing: ${parts.join(' ')}' : '积冰：${parts.join(' ')}';
+  }
+
+  String pirepTurbLine(bool has, String i1, String type1, String freq, int? bas, int? top, String i2) {
+    if (!has) return isEn ? 'Turbulence: none reported' : '颠簸：无报告';
+    final parts = <String>[];
+    if (i1.isNotEmpty) {
+      var s = intensityLabel(i1);
+      if (type1.isNotEmpty) s += ' · $type1';
+      if (freq.isNotEmpty) s += ' · $freq';
+      parts.add(s);
+      if (bas != null || top != null) {
+        parts.add(isEn ? 'layer ${bas ?? '?'}-${top ?? '?'} (100 ft)' : '层 ${bas ?? '?'}-${top ?? '?'}（百英尺）');
+      }
+    }
+    if (i2.isNotEmpty && i2.toUpperCase() != i1.toUpperCase()) {
+      parts.add(isEn ? '(alt) ${intensityLabel(i2)}' : '（备）${intensityLabel(i2)}');
+    }
+    return isEn ? 'Turbulence: ${parts.join(' ')}' : '颠簸：${parts.join(' ')}';
+  }
+
+  String pirepSummaryTitle({
+    required bool urgent,
+    required bool hasIcing,
+    required bool hasTurb,
+    required bool hasWx,
+    required String wxString,
+    required bool airep,
+  }) {
+    if (urgent) return urgentPirepTitle;
+    if (hasIcing && hasTurb) return isEn ? 'Icing + turbulence' : '积冰 + 颠簸';
+    if (hasIcing) return isEn ? 'Icing' : '积冰';
+    if (hasTurb) return isEn ? 'Turbulence' : '颠簸';
+    if (hasWx) return wxString;
+    return pirepTypeLabel(urgent: urgent, airep: airep);
+  }
+
+  String _fmt(DateTime dt) {
+    final d = dt.toUtc();
+    return '${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')} '
+        '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+  }
+}
+
+class L10n extends InheritedWidget {
+  const L10n({super.key, required this.strings, required super.child});
+
+  final AppStrings strings;
+
+  static AppStrings of(BuildContext context) {
+    final w = context.dependOnInheritedWidgetOfExactType<L10n>();
+    assert(w != null, 'L10n not found');
+    return w!.strings;
+  }
+
+  @override
+  bool updateShouldNotify(L10n oldWidget) => strings.languageCode != oldWidget.strings.languageCode;
+}

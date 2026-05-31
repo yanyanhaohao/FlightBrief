@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>用户管理</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f6f9; margin: 0; color: #222; }
+    header { background: #1e3a5f; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 20px; }
+    main { max-width: 960px; margin: 24px auto; padding: 0 16px 40px; }
+    .stats { background: #fff; border-radius: 10px; padding: 16px 20px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #eef1f5; font-size: 14px; }
+    th { background: #f8fafc; color: #1e3a5f; }
+    a { color: #1e3a5f; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .btn { border: 0; background: #1e3a5f; color: #fff; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+    .btn-danger { background: #cf1322; }
+    form.inline { display: inline; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>用户管理</h1>
+    <form method="post" action="/admin/logout"><button class="btn" type="submit">退出</button></form>
+  </header>
+  <main>
+    <div class="stats">共 <strong>{{ total }}</strong> 个注册用户</div>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>用户名</th>
+          <th>注册时间</th>
+          <th>关注机场</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ u.id }}</td>
+          <td><a href="/admin/users/{{ u.id }}">{{ u.username }}</a></td>
+          <td>{{ u.created_at }}</td>
+          <td>{{ u.favorites }}</td>
+          <td>
+            <a href="/admin/users/{{ u.id }}">详情</a>
+            ·
+            <form class="inline" method="post" action="/admin/users/{{ u.id }}/delete" onsubmit="return confirm('确定删除用户 {{ u.username }}？');">
+              <button class="btn btn-danger" type="submit">删除</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5">暂无注册用户</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>
