@@ -114,6 +114,17 @@ class AirportResolver {
       return AirportSearchResult.notFound(l.searchInputEmpty);
     }
 
+    final labelIcao = RegExp(r'·\s*([A-Z0-9]{4})\b').firstMatch(text)?.group(1);
+    if (labelIcao != null) {
+      final cat = await AirportCatalog.load();
+      final entry = cat.byIcao(labelIcao);
+      return AirportSearchResult.resolved(
+        icao: labelIcao.toUpperCase(),
+        entry: entry,
+        note: entry != null ? l.identifiedNote(_note(entry, text, l)) : null,
+      );
+    }
+
     final upper = text.toUpperCase().replaceAll(' ', '');
     if (RegExp(r'^[A-Z0-9]{4}$').hasMatch(upper)) {
       final cat = await AirportCatalog.load();

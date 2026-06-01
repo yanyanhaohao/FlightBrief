@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'wx_phenomenon.dart';
+
 /// UI strings for zh / en.
 class AppStrings {
   const AppStrings(this.languageCode);
@@ -105,8 +107,9 @@ class AppStrings {
   String get removeFavorite => isEn ? 'Remove favorite' : '取消关注';
   String get favoriteAdded => isEn ? 'Added to favorites' : '已加入关注';
   String get favoriteRemoved => isEn ? 'Removed from favorites' : '已取消关注';
-  String get awcLocalDecodeNote =>
-      isEn ? 'Data from AviationWeather.gov, decoded on device.' : '数据来自 AviationWeather.gov，手机本地解码。';
+  String get awcLocalDecodeNote => isEn
+      ? 'Live data from AviationWeather.gov, decoded on device. If the obs time or raw text differs between queries, a newer report was issued.'
+      : '实时数据来自 AviationWeather.gov，手机本地解码。若两次查询的观测时间或原文不同，说明已发布新报。';
   String get noMetarTaf => isEn ? 'No METAR / TAF received' : '未获取到 METAR / TAF 数据';
   String get obsTime => isEn ? 'Obs' : '观测';
   String get issueTime => isEn ? 'Issue' : '发报';
@@ -127,18 +130,6 @@ class AppStrings {
   }
 
   String get termHelp => isEn ? 'What does this mean?' : '含义说明';
-  String get cavokHelpTitle => isEn ? 'CAVOK' : 'CAVOK 含义';
-  String get cavokHelpBody => isEn
-      ? 'CAVOK (Ceiling And Visibility OK) means:\n'
-          '• Visibility 10 km or more\n'
-          '• No cloud below 5000 ft, no towering cumulus or cumulonimbus\n'
-          '• No significant weather such as thunderstorm, fog, or heavy precipitation\n\n'
-          'For visibility and clouds, CAVOK indicates overall clear conditions.'
-      : 'CAVOK（Ceiling And Visibility OK，净空）表示：\n'
-          '• 能见度 10 公里或以上\n'
-          '• 5000 英尺以下无云，无浓积云或积雨云\n'
-          '• 无雷暴、大雾、强降水等显著天气\n\n'
-          '出现在能见度或云况栏时，表示总体天气良好、视野开阔。';
 
   String get changeGroups => isEn ? 'Forecast changes' : '预报变化';
 
@@ -149,24 +140,30 @@ class AppStrings {
   String tafTimeOnDay(int day, int hour) =>
       isEn ? '${day}th ${hour.toString().padLeft(2, '0')}:00 UTC' : '${day}日${hour.toString().padLeft(2, '0')}:00（UTC）';
 
-  String tafFromTime(int day, int hour) =>
-      isEn ? '${day}th ${hour.toString().padLeft(2, '0')}:00 UTC' : '${day}日${hour.toString().padLeft(2, '0')}:00（UTC）';
+  String tafFromTime(int day, int hour, {int minute = 0}) {
+    final h = hour.toString().padLeft(2, '0');
+    final m = minute.toString().padLeft(2, '0');
+    if (minute != 0) {
+      return isEn ? '${day}th $h:$m UTC' : '${day}日$h:$m（UTC）';
+    }
+    return isEn ? '${day}th $h:00 UTC' : '${day}日$h:00（UTC）';
+  }
 
   String tafMaxTemp(int c, String when) => isEn ? 'Max temperature $c °C at $when' : '最高气温 $c °C，出现于 $when';
   String tafMinTemp(int c, String when) => isEn ? 'Min temperature $c °C at $when' : '最低气温 $c °C，出现于 $when';
 
   String tafTempoLine(String period, String detail) =>
-      isEn ? 'Temporary ($period): $detail' : '临时变化（$period）：$detail';
+      isEn ? 'Temporary ($period): $detail' : '短时变化（$period）：$detail';
 
   String tafBecmgLine(String period, String detail) =>
-      isEn ? 'Becoming ($period): $detail' : '逐渐转变（$period）：$detail';
+      isEn ? 'Becoming ($period): $detail' : '临近转变（$period）：$detail';
 
   String tafProbLine(int prob, String detail) =>
-      isEn ? '$prob% probability: $detail' : '发生概率 $prob%：$detail';
+      isEn ? '$prob% probability: $detail' : '发生概率$prob%：$detail';
 
   String tafProbTempoLine(int prob, String period, String detail) => isEn
       ? '$prob% probability, temporary ($period): $detail'
-      : '发生概率 $prob%，临时变化（$period）：$detail';
+      : '发生概率$prob%，短时变化（$period）：$detail';
 
   String tafFmLine(String when, String detail) => isEn ? 'From $when: $detail' : '自 $when 起：$detail';
 
@@ -174,12 +171,121 @@ class AppStrings {
 
   String get tafNoDetail => isEn ? 'no further detail in group' : '该时段无更多要素';
 
-  String tafVisMeters(int m) {
-    if (m >= 9999) return isEn ? 'Visibility 10 km or more' : '能见度 10 公里或以上';
-    return isEn ? 'Visibility ${m} m' : '能见度 ${m} 米';
+  String tafVisMeters(int m) => _visMetersValue(m);
+
+  String _visMetersValue(int m) {
+    if (m >= 9999) return isEn ? '10 km or more' : '10 公里或以上';
+    return isEn ? '$m m' : '$m 米';
   }
 
-  String tafVisSm(String sm) => isEn ? 'Visibility $sm' : '能见度 $sm';
+  /// Value-only visibility text for METAR/TAF labeled rows (no repeated「能见度」/ Visibility).
+  String visibilityValue(String raw) {
+    if (raw.isEmpty || raw == '—') return raw;
+    final upper = raw.trim().toUpperCase();
+    if (upper == 'CAVOK') return tafCavokPhrase;
+
+    if (RegExp(r'^\d+\+$').hasMatch(raw.trim())) {
+      final n = raw.trim().replaceAll('+', '');
+      return _visSmGreaterThan(n);
+    }
+
+    if (upper.endsWith('SM')) {
+      return _visSmToken(raw.trim().toUpperCase());
+    }
+
+    if (RegExp(r'^\d{4}$').hasMatch(raw.trim())) {
+      return _visMetersValue(int.parse(raw.trim()));
+    }
+
+    final sm = double.tryParse(raw.trim());
+    if (sm != null && sm > 0 && sm < 50) {
+      return _visSmToken('${raw.trim().toUpperCase()}SM');
+    }
+
+    return raw;
+  }
+
+  /// Same as [visibilityValue]; kept for TAF narration and existing call sites.
+  String visibilityExplain(String raw) => visibilityValue(raw);
+
+  String _visSmToken(String token) {
+    if (token.startsWith('M') && token.contains('/')) {
+      final frac = token.substring(1, token.length - 2);
+      final miles = _smPartToMiles(frac);
+      if (isEn) {
+        return 'Less than $frac statute mile${miles != null && miles > 1 ? 's' : ''}${miles != null ? _kmSuffix(miles, lessThan: true) : ''}';
+      }
+      return '小于 $frac 英里${miles != null ? _kmSuffix(miles, lessThan: true) : ''}';
+    }
+
+    if (token.contains('/') && !token.startsWith('P')) {
+      final frac = token.substring(0, token.length - 2);
+      final miles = _smPartToMiles(frac);
+      if (isEn) {
+        return '$frac statute mile${miles != null && miles > 1 ? 's' : ''}${miles != null ? _kmSuffix(miles) : ''}';
+      }
+      return '$frac 英里${miles != null ? _kmSuffix(miles) : ''}';
+    }
+
+    if (token.startsWith('P')) {
+      final numPart = token.substring(1, token.length - 2);
+      final miles = _smPartToMiles(numPart);
+      if (isEn) {
+        return 'Greater than $numPart statute mile${miles != null && miles > 1 ? 's' : ''}${miles != null ? _kmSuffix(miles, greaterThan: true) : ''}';
+      }
+      return '大于 $numPart 英里${miles != null ? _kmSuffix(miles, greaterThan: true) : ''}';
+    }
+
+    final numPart = token.substring(0, token.length - 2);
+    final miles = _smPartToMiles(numPart);
+    if (isEn) {
+      return '$numPart statute mile${miles != null && miles > 1 ? 's' : ''}${miles != null ? _kmSuffix(miles) : ''}';
+    }
+    return '$numPart 英里${miles != null ? _kmSuffix(miles) : ''}';
+  }
+
+  String _visSmGreaterThan(String numPart) {
+    final miles = _smPartToMiles(numPart);
+    if (isEn) {
+      return 'Greater than $numPart statute mile${miles != null && miles > 1 ? 's' : ''}${miles != null ? _kmSuffix(miles, greaterThan: true) : ''}';
+    }
+    return '大于 $numPart 英里${miles != null ? _kmSuffix(miles, greaterThan: true) : ''}';
+  }
+
+  double? _smPartToMiles(String part) {
+    if (part.contains('/')) {
+      final bits = part.split('/');
+      if (bits.length == 2) {
+        final n = int.tryParse(bits[0]);
+        final d = int.tryParse(bits[1]);
+        if (n != null && d != null && d != 0) return n / d;
+      }
+      return null;
+    }
+    return double.tryParse(part);
+  }
+
+  String _kmSuffix(double miles, {bool greaterThan = false, bool lessThan = false}) {
+    final km = miles * 1.609344;
+    final kmStr = km >= 10 ? km.toStringAsFixed(0) : km.toStringAsFixed(1);
+    if (isEn) {
+      if (greaterThan) return ' (~$kmStr km or more)';
+      if (lessThan) return ' (~$kmStr km or less)';
+      return ' (~$kmStr km)';
+    }
+    if (greaterThan) return '（约 $kmStr 公里以上）';
+    if (lessThan) return '（约 $kmStr 公里以下）';
+    return '（约 $kmStr 公里）';
+  }
+
+  String tafVisSm(String sm) => visibilityExplain(sm);
+
+  String windDirectionLabel(String dir) {
+    if (dir.toUpperCase() == 'VRB') {
+      return isEn ? 'Variable direction' : '风向不定';
+    }
+    return '$dir°';
+  }
 
   String tafWindPhrase(
     String dir,
@@ -194,6 +300,11 @@ class AppStrings {
     final varPart = varFrom != null && varTo != null
         ? (isEn ? ', direction varying $varFrom°–$varTo°' : '，风向在 ${varFrom}°–${varTo}° 之间变化')
         : '';
+    if (dir.toUpperCase() == 'VRB') {
+      return isEn
+          ? 'Variable direction, $speed $unit$gustPart$varPart'
+          : '风向不定，$speed $unit$gustPart$varPart';
+    }
     return isEn
         ? 'Wind $dir°, $speed $unit$gustPart$varPart'
         : '风向 $dir°，风速 $speed $unit$gustPart$varPart';
@@ -207,6 +318,32 @@ class AppStrings {
     return isEn ? '$coverWord, base $ft ft$extra' : '$coverWord，云底 $ft 英尺$extra';
   }
 
+  /// Human-readable clouds line for METAR/TAF result cards.
+  String cloudsExplain(String raw) {
+    if (raw.isEmpty || raw == '—') return raw;
+    if (raw.trim().toUpperCase() == 'CAVOK') return tafCavokPhrase;
+
+    final layers = RegExp(r'\b(FEW|SCT|BKN|OVC|VV|SKC|CLR|NSC)(\d{3})?(CB|TCU)?\b').allMatches(raw);
+    if (layers.isEmpty) return raw;
+    return layers.map((m) => tafCloudLayer(m.group(1)!, m.group(2), m.group(3))).join(isEn ? '; ' : '；');
+  }
+
+  /// Decoded wx token string (e.g. `BR`, `TSRA`, `-RA`) → readable phrase(s).
+  String weatherExplain(String raw) {
+    if (raw.isEmpty || raw == '—') return raw;
+
+    final tokens = raw.trim().split(RegExp(r'\s+'));
+    final found = <String>[];
+    for (final token in tokens) {
+      if (token.isEmpty) continue;
+      final phrase = wxPhenomenon(token);
+      if (phrase.isNotEmpty && !found.contains(phrase)) found.add(phrase);
+    }
+    if (found.isEmpty) return raw;
+    if (found.length == 1 && found.first == tokens.single) return raw;
+    return found.join(isEn ? ', ' : '，');
+  }
+
   String _cloudCoverWord(String cover) {
     if (isEn) {
       return switch (cover.toUpperCase()) {
@@ -215,6 +352,9 @@ class AppStrings {
         'BKN' => 'Broken clouds',
         'OVC' => 'Overcast',
         'VV' => 'Vertical visibility layer',
+        'SKC' => 'Clear sky',
+        'CLR' => 'Clear below 12,000 ft',
+        'NSC' => 'No significant clouds (below reporting threshold)',
         _ => cover,
       };
     }
@@ -224,6 +364,9 @@ class AppStrings {
       'BKN' => '多云',
       'OVC' => '阴天',
       'VV' => '垂直能见度层',
+      'SKC' => '晴空（无云）',
+      'CLR' => '无云（12000 英尺以下无云）',
+      'NSC' => '无显著云（云量未达到报告标准）',
       _ => cover,
     };
   }
@@ -233,53 +376,7 @@ class AppStrings {
     return type == 'CB' ? '积雨云' : '浓积云';
   }
 
-  String wxPhenomenon(String token) {
-    final t = token.toUpperCase();
-    if (isEn) {
-      return switch (t) {
-        'NSW' => 'No significant weather',
-        'TSRA' => 'Thunderstorm with rain',
-        'SHRA' => 'Rain showers',
-        'RA' => 'Rain',
-        'SN' => 'Snow',
-        'FG' => 'Fog',
-        'BR' => 'Mist',
-        'HZ' => 'Haze',
-        'TS' => 'Thunderstorm',
-        'DZ' => 'Drizzle',
-        'SQ' => 'Squalls',
-        'FC' => 'Funnel cloud',
-        'SS' => 'Sandstorm',
-        'DS' => 'Duststorm',
-        '+RA' => 'Heavy rain',
-        '-RA' => 'Light rain',
-        '+TSRA' => 'Heavy thunderstorm with rain',
-        '-TSRA' => 'Light thunderstorm with rain',
-        _ => token,
-      };
-    }
-    return switch (t) {
-      'NSW' => '无重要天气',
-      'TSRA' => '雷暴伴雨',
-      'SHRA' => '阵雨',
-      'RA' => '雨',
-      'SN' => '雪',
-      'FG' => '雾',
-      'BR' => '轻雾',
-      'HZ' => '霾',
-      'TS' => '雷暴',
-      'DZ' => '毛毛雨',
-      'SQ' => '飑',
-      'FC' => '漏斗云/龙卷',
-      'SS' => '沙暴',
-      'DS' => '尘暴',
-      '+RA' => '大雨',
-      '-RA' => '小雨',
-      '+TSRA' => '强雷暴伴雨',
-      '-TSRA' => '弱雷暴伴雨',
-      _ => token,
-    };
-  }
+  String wxPhenomenon(String token) => explainWxPhenomenon(token, isEn: isEn);
   String get tempDew => isEn ? 'Temp / dewpoint' : '气温 / 露点';
   String get altimeter => isEn ? 'Altimeter' : '气压';
   String get flightRules => isEn ? 'Flight category' : '飞行规则';

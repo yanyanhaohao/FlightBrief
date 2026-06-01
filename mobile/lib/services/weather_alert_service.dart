@@ -8,6 +8,7 @@ import '../models/favorite.dart';
 import '../models/weather_models.dart';
 import 'app_local_store.dart';
 import 'decoder.dart';
+import 'awc_record_picker.dart';
 
 const _awcMetar = 'https://aviationweather.gov/api/data/metar';
 const _userAgent = 'TAF-METAR-Mobile/0.1 (Flutter; weather alerts)';
@@ -184,6 +185,7 @@ class WeatherAlertService {
     final uri = Uri.parse(_awcMetar).replace(queryParameters: {
       'ids': icao.toUpperCase(),
       'format': 'json',
+      'hours': '2',
     });
     final res = await http.get(uri, headers: {'User-Agent': _userAgent}).timeout(const Duration(seconds: 25));
     if (res.statusCode == 204) return null;
@@ -199,6 +201,8 @@ class WeatherAlertService {
       return null;
     }
     if (list.isEmpty) return null;
-    return decodeMetarFromAwc(list.first as Map<String, dynamic>, icao);
+    final rec = pickLatestMetarRecord(list);
+    if (rec == null) return null;
+    return decodeMetarFromAwc(rec, icao);
   }
 }

@@ -1,9 +1,14 @@
+import '../l10n/app_strings.dart';
 import '../models/weather_models.dart';
 
-/// AWC JSON + raw 报文解码（优先 AWC 结构化字段，raw 补全/纠正）。
+/// AWC JSON + raw 报文解码（气象要素以 raw 为准，AWC 结构化字段补元数据）。
 DecodedMetar decodeMetarFromAwc(Map<String, dynamic> rec, String icao, {String languageCode = 'zh'}) {
   final raw = (rec['rawOb'] ?? rec['rawMETAR'] ?? '').toString();
   var obs = _fmtTime(rec['reportTime'] ?? rec['obsTime']);
+  if (raw.isNotEmpty) {
+    final rawObs = _parseRawIssueTime(raw);
+    if (rawObs.isNotEmpty) obs = rawObs;
+  }
 
   var windDir = _s(rec['wdir']);
   var windSpd = _s(rec['wspd']);
@@ -21,18 +26,24 @@ DecodedMetar decodeMetarFromAwc(Map<String, dynamic> rec, String icao, {String l
 
   if (raw.isNotEmpty) {
     final parsed = _parseMetarRaw(raw);
-    windDir = _pick(windDir, parsed.windDir);
-    windSpd = _pick(windSpd, parsed.windSpd);
-    gust = _pick(gust, parsed.gust);
-    if (parsed.windUnit.isNotEmpty) windUnit = parsed.windUnit;
+    _mergeWindFromRaw(
+      parsed,
+      onDir: (v) => windDir = v,
+      onSpd: (v) => windSpd = v,
+      onGust: (v) => gust = v,
+      onUnit: (v) => windUnit = v,
+      awcDir: windDir,
+      awcSpd: windSpd,
+      awcGust: gust,
+    );
     varFrom = parsed.varFrom;
     varTo = parsed.varTo;
     vis = _pickVis(vis, parsed.visibility, raw);
-    wx = _pick(wx, parsed.weather);
+    wx = parsed.weather.isNotEmpty ? parsed.weather : wx;
     clouds = _pickClouds(clouds, parsed.clouds, raw);
-    temp = _pick(temp, parsed.temperature);
-    dew = _pick(dew, parsed.dewpoint);
-    alt = _pick(alt, parsed.altimeter);
+    temp = parsed.temperature.isNotEmpty ? parsed.temperature : temp;
+    dew = parsed.dewpoint.isNotEmpty ? parsed.dewpoint : dew;
+    alt = parsed.altimeter.isNotEmpty ? parsed.altimeter : alt;
   }
 
   return DecodedMetar(
@@ -71,13 +82,20 @@ DecodedTaf decodeTafFromAwc(Map<String, dynamic> rec, String icao, {String langu
 
   if (raw.isNotEmpty) {
     final parsed = _parseTafRaw(raw);
-    windDir = _pick(windDir, parsed.windDir);
-    windSpd = _pick(windSpd, parsed.windSpd);
-    if (parsed.windUnit.isNotEmpty) windUnit = parsed.windUnit;
+    _mergeWindFromRaw(
+      parsed,
+      onDir: (v) => windDir = v,
+      onSpd: (v) => windSpd = v,
+      onGust: (_) {},
+      onUnit: (v) => windUnit = v,
+      awcDir: windDir,
+      awcSpd: windSpd,
+      awcGust: '',
+    );
     varFrom = parsed.varFrom;
     varTo = parsed.varTo;
     vis = _pickVis(vis, parsed.visibility, raw);
-    wx = _pick(wx, parsed.weather);
+    wx = parsed.weather.isNotEmpty ? parsed.weather : wx;
     clouds = _pickClouds(clouds, parsed.clouds, raw);
     tempExtremes = parsed.tempExtremes;
     changeGroups = parsed.changeGroups;
@@ -137,14 +155,54 @@ String _pick(String awc, String raw) => awc.isNotEmpty ? awc : raw;
 
 String _pickVis(String awc, String raw, String fullRaw) {
   if (RegExp(r'\bCAVOK\b').hasMatch(fullRaw)) return 'CAVOK';
+  if (raw.isNotEmpty && _rawVisIsMeters(raw) && _awcVisIsStatuteMiles(awc)) return raw;
   if (awc.isNotEmpty && !_visLooksLikeMisparse(awc, fullRaw)) return awc;
   return raw.isNotEmpty ? raw : awc;
 }
 
+bool _rawVisIsMeters(String raw) => RegExp(r'^\d{4}$').hasMatch(raw);
+
+bool _awcVisIsStatuteMiles(String awc) {
+  if (awc.isEmpty) return false;
+  final upper = awc.trim().toUpperCase();
+  if (upper.endsWith('SM') || upper.contains('/') || RegExp(r'^\d+\+$').hasMatch(upper)) {
+    return true;
+  }
+  final n = double.tryParse(awc);
+  return n != null && n > 0 && n < 50;
+}
+
+void _mergeWindFromRaw(
+  _RawFields parsed, {
+  required void Function(String) onDir,
+  required void Function(String) onSpd,
+  required void Function(String) onGust,
+  required void Function(String) onUnit,
+  required String awcDir,
+  required String awcSpd,
+  required String awcGust,
+}) {
+  final rawHasWind = parsed.windSpd.isNotEmpty || parsed.windDir.isNotEmpty;
+
+  if (rawHasWind) {
+    onDir(parsed.windDir.isNotEmpty ? parsed.windDir : awcDir);
+    onSpd(parsed.windSpd.isNotEmpty ? parsed.windSpd : awcSpd);
+    onGust(parsed.gust.isNotEmpty ? parsed.gust : awcGust);
+    onUnit(parsed.windUnit.isNotEmpty ? parsed.windUnit : 'kt');
+    if (parsed.windDir.toUpperCase() == 'VRB') onDir('VRB');
+    return;
+  }
+
+  onDir(_pick(awcDir, parsed.windDir));
+  onSpd(_pick(awcSpd, parsed.windSpd));
+  onGust(_pick(awcGust, parsed.gust));
+  if (parsed.windUnit.isNotEmpty) onUnit(parsed.windUnit);
+}
+
 String _pickClouds(String awc, String raw, String fullRaw) {
-  if (RegExp(r'\bCAVOK\b').hasMatch(fullRaw) && awc.isEmpty && raw.isEmpty) return 'CAVOK';
-  if (awc.isNotEmpty) return awc;
-  return raw;
+  if (RegExp(r'\bCAVOK\b').hasMatch(fullRaw)) return 'CAVOK';
+  if (raw.isNotEmpty) return raw;
+  return awc;
 }
 
 bool _visLooksLikeMisparse(String vis, String raw) {
@@ -168,11 +226,46 @@ String _weatherLabel(String wx, String raw) {
   return '—';
 }
 
+String _parseRawIssueTime(String raw) {
+  final m = RegExp(r'\b(\d{2})(\d{2})(\d{2})Z\b').firstMatch(raw.replaceAll('\n', ' '));
+  if (m == null) return '';
+
+  final day = int.parse(m.group(1)!);
+  final hour = m.group(2)!;
+  final minute = m.group(3)!;
+  final now = DateTime.now().toUtc();
+  var month = now.month;
+  var year = now.year;
+  if (day - now.day > 20) {
+    month -= 1;
+    if (month < 1) {
+      month = 12;
+      year -= 1;
+    }
+  } else if (now.day - day > 20) {
+    month += 1;
+    if (month > 12) {
+      month = 1;
+      year += 1;
+    }
+  }
+  final dt = DateTime.utc(year, month, day, int.parse(hour), int.parse(minute));
+  return _utcStr(dt);
+}
+
 String _altimeterLabel(String alt, String raw) {
   if (alt.isEmpty) return alt;
-  if (RegExp(r'\bA\d{4}\b').hasMatch(raw) && !RegExp(r'\bQ\d{4}\b').hasMatch(raw)) {
-    final inch = (int.parse(alt) / 100).toStringAsFixed(2);
-    return '$inch inHg';
+
+  final aMatch = RegExp(r'\bA(\d{4})\b').firstMatch(raw);
+  if (aMatch != null && !RegExp(r'\bQ\d{4}\b').hasMatch(raw)) {
+    final inch = int.parse(aMatch.group(1)!) / 100;
+    return '${inch.toStringAsFixed(2)} inHg';
+  }
+
+  final hpa = double.tryParse(alt);
+  if (hpa != null) {
+    final text = hpa == hpa.roundToDouble() ? '${hpa.toInt()}' : hpa.toStringAsFixed(1);
+    return '$text hPa';
   }
   return '$alt hPa';
 }
@@ -231,10 +324,19 @@ String _windLabel(
   final spdN = _normalizeNumber(spd);
   final u = _windSpeedUnit(unit);
   final isEn = languageCode == 'en';
+  final l = AppStrings(languageCode);
   final gustPart = gust.isNotEmpty
       ? (isEn ? ' gust ${_normalizeNumber(gust)} $u' : ' 阵风${_normalizeNumber(gust)} $u')
       : '';
-  final base = '$dir°/$spdN $u$gustPart';
+  if (dir.toUpperCase() == 'VRB') {
+    final base = isEn ? 'Variable direction, $spdN $u$gustPart' : '风向不定，$spdN $u$gustPart';
+    if (varFrom.isNotEmpty && varTo.isNotEmpty) {
+      return isEn ? '$base ($varFrom–$varTo°)' : '$base（${varFrom}–${varTo}°）';
+    }
+    return base;
+  }
+  final dirLabel = l.windDirectionLabel(dir);
+  final base = '$dirLabel/$spdN $u$gustPart';
   if (varFrom.isNotEmpty && varTo.isNotEmpty) {
     return '$base ($varFrom–$varTo°)';
   }
@@ -301,7 +403,7 @@ String _tafBaseBody(String text) {
   final start = valid.end;
   final tail = t.substring(start);
   final endRe = RegExp(
-    r'\b(TX\d{2}/\d{4}Z|TN\d{2}/\d{4}Z|TEMPO|BECMG|PROB\d{2}|FM\d{4}|RMK|=)',
+    r'\b(TX\d{2}/\d{4}Z|TN\d{2}/\d{4}Z|TEMPO|BECMG|PROB\d{2}|FM\d{4,6}|RMK|=)',
     caseSensitive: false,
   );
   final endMatch = endRe.firstMatch(tail);
@@ -440,10 +542,22 @@ List<String> _extractTafTempExtremes(String raw) {
 
 List<String> _extractChangeGroups(String raw) {
   if (raw.isEmpty) return [];
-  final text = raw.replaceAll('\n', ' ');
-  final re = RegExp(
-    r'\b(TEMPO|BECMG|PROB\d{2}|FM\d{4})\b[^=]*?(?=\b(?:TEMPO|BECMG|PROB\d{2}|FM\d{4}|TX|TN|RMK|=)|$)',
+  final text = raw.replaceAll('\n', ' ').trim();
+
+  final markerRe = RegExp(
+    r'\b(TEMPO|BECMG|PROB\d{2}|FM\d{4,6})\b',
     caseSensitive: false,
   );
-  return re.allMatches(text).map((m) => m.group(0)!.trim()).where((s) => s.isNotEmpty).take(8).toList();
+  final markers = markerRe.allMatches(text).toList();
+  if (markers.isEmpty) return [];
+
+  final groups = <String>[];
+  for (var i = 0; i < markers.length; i++) {
+    final start = markers[i].start;
+    final end = i + 1 < markers.length ? markers[i + 1].start : text.length;
+    var chunk = text.substring(start, end).trim();
+    chunk = chunk.replaceFirst(RegExp(r'\s*(RMK|=).*$'), '').trim();
+    if (chunk.isNotEmpty) groups.add(chunk);
+  }
+  return groups.take(12).toList();
 }

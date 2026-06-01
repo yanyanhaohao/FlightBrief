@@ -9,10 +9,16 @@ void main() {
   test('TEMPO group in Chinese', () {
     const raw = 'TEMPO 0106/0112 4000 TSRA';
     final text = TafNarrator.narrate(raw, zh);
-    expect(text, contains('临时变化'));
+    expect(text, contains('短时变化'));
     expect(text, contains('4000 米'));
     expect(text, contains('雷暴伴雨'));
     expect(text, isNot(contains('TEMPO')));
+  });
+
+  test('BECMG in Chinese', () {
+    const raw = 'BECMG 0110/0112 18010KT 9999';
+    final text = TafNarrator.narrate(raw, zh);
+    expect(text, contains('临近转变'));
   });
 
   test('TX/TN extremes in Chinese', () {
@@ -33,8 +39,33 @@ void main() {
   test('PROB TEMPO in Chinese', () {
     const raw = 'PROB40 TEMPO 1206/1212 5000 SHRA';
     final text = TafNarrator.narrate(raw, zh);
-    expect(text, contains('发生概率 40%'));
-    expect(text, contains('临时变化'));
+    expect(text, contains('发生概率40%'));
+    expect(text, contains('短时变化'));
     expect(text, contains('阵雨'));
+  });
+
+  test('PROB30 in Chinese', () {
+    const raw = 'PROB30 1212/1218 3000 BR';
+    final text = TafNarrator.narrate(raw, zh);
+    expect(text, contains('发生概率30%'));
+  });
+
+  test('KLAX FM groups narrated in Chinese', () {
+    const fm1 = 'FM020300 25006KT P6SM BKN010';
+    const fm2 = 'FM020600 VRB03KT P6SM BKN008';
+
+    final text1 = TafNarrator.narrate(fm1, zh);
+    expect(text1, contains('自 2日03:00（UTC） 起'));
+    expect(text1, contains('多云'));
+    expect(text1, isNot(contains('FM020300')));
+
+    final text2 = TafNarrator.narrate(fm2, zh);
+    expect(text2, contains('风向不定'));
+  });
+
+  test('VRB in TAF change group zh', () {
+    const raw = 'TEMPO 0106/0112 VRB03KT 4000 BR';
+    final text = TafNarrator.narrate(raw, zh);
+    expect(text, contains('风向不定'));
   });
 }

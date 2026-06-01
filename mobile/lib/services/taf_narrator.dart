@@ -60,10 +60,13 @@ class TafNarrator {
   }
 
   static String _narrateFm(String group, AppStrings l) {
-    final m = RegExp(r'^FM(\d{2})(\d{2})\s*(.*)$', caseSensitive: false).firstMatch(group);
+    final m = RegExp(r'^FM(\d{2})(\d{2})(\d{2})?\s*(.*)$', caseSensitive: false).firstMatch(group);
     if (m == null) return _describeWxBody(group, l);
-    final when = l.tafFromTime(int.parse(m.group(1)!), int.parse(m.group(2)!));
-    return l.tafFmLine(when, _describeWxBody(m.group(3)!.trim(), l, allowEmpty: true));
+    final day = int.parse(m.group(1)!);
+    final hour = int.parse(m.group(2)!);
+    final minute = m.group(3) != null ? int.parse(m.group(3)!) : 0;
+    final when = l.tafFromTime(day, hour, minute: minute);
+    return l.tafFmLine(when, _describeWxBody(m.group(4)!.trim(), l, allowEmpty: true));
   }
 
   static String _formatPeriod(String ddhhDdhh, AppStrings l) {
@@ -118,7 +121,7 @@ class TafNarrator {
     rest = rest.replaceFirst(RegExp(r'\b(VRB|\d{3})\d{2,3}(G\d{2,3})?\s*(KT|MPS)\b'), '');
     rest = rest.replaceFirst(RegExp(r'\b\d{3}V\d{3}\b'), '');
     final sm = RegExp(r'\b(P?\d+(?:/\d+)?SM)\b').firstMatch(rest);
-    if (sm != null) return l.tafVisSm(sm.group(1)!);
+    if (sm != null) return l.visibilityValue(sm.group(1)!);
     final m = RegExp(r'\b(\d{4})\b').firstMatch(rest);
     if (m != null) return l.tafVisMeters(int.parse(m.group(1)!));
     return '';
@@ -139,7 +142,7 @@ class TafNarrator {
   }
 
   static String _parseCloudPhrase(String body, AppStrings l) {
-    final layers = RegExp(r'\b(FEW|SCT|BKN|OVC|VV)(\d{3})?(CB|TCU)?\b').allMatches(body);
+    final layers = RegExp(r'\b(FEW|SCT|BKN|OVC|VV|SKC|CLR|NSC)(\d{3})?(CB|TCU)?\b').allMatches(body);
     if (layers.isEmpty) return '';
     return layers.map((m) => l.tafCloudLayer(m.group(1)!, m.group(2), m.group(3))).join(l.isEn ? ', ' : '，');
   }

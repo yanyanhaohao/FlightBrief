@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../content/flight_category_help.dart';
-import '../content/weather_term_help.dart';
 import '../l10n/app_strings.dart';
 import '../models/weather_models.dart';
 import '../services/favorites_store.dart';
@@ -153,9 +152,9 @@ class _MetarCard extends StatelessWidget {
             Text('${l.obsTime} ${m.obsTime}', style: Theme.of(context).textTheme.bodySmall),
             const Divider(height: 24),
             _row(l.wind, m.wind),
-            _wxRow(context, l.visibility, m.visibility),
-            _row(l.weather, m.weather),
-            _wxRow(context, l.clouds, m.clouds),
+            _row(l.visibility, l.visibilityValue(m.visibility)),
+            _row(l.weather, l.weatherExplain(m.weather)),
+            _row(l.clouds, l.cloudsExplain(m.clouds)),
             _row(l.tempDew, '${m.temperature} / ${m.dewpoint}'),
             _row(l.altimeter, m.altimeter),
             if (m.trend.isNotEmpty) _row(l.trend, l.trendExplain(m.trend)),
@@ -192,9 +191,9 @@ class _TafCard extends StatelessWidget {
             Text('VALID ${t.validFrom} — ${t.validTo}', style: Theme.of(context).textTheme.bodySmall),
             const Divider(height: 24),
             _row(l.baseWind, t.wind),
-            _wxRow(context, l.visibility, t.visibility),
-            _row(l.weather, t.weather),
-            _wxRow(context, l.clouds, t.clouds),
+            _row(l.visibility, l.visibilityValue(t.visibility)),
+            _row(l.weather, l.weatherExplain(t.weather)),
+            _row(l.clouds, l.cloudsExplain(t.clouds)),
             if (t.changeGroups.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(l.changeGroups, style: Theme.of(context).textTheme.titleSmall),
@@ -215,20 +214,6 @@ class _TafCard extends StatelessWidget {
       ),
     );
   }
-}
-
-bool _isCavok(String value) => value.trim().toUpperCase() == 'CAVOK';
-
-Widget _wxRow(BuildContext context, String label, String value) {
-  if (_isCavok(value)) {
-    return LabeledRow(
-      label: label,
-      value: value,
-      onHelp: () => WeatherTermHelp.showCavok(context),
-      helpTooltip: L10n.of(context).cavokHelpTitle,
-    );
-  }
-  return _row(label, value);
 }
 
 Widget _row(String label, String value) {

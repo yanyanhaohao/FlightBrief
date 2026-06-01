@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import '../l10n/app_strings.dart';
 import '../models/weather_models.dart';
 import 'decoder.dart';
+import 'awc_record_picker.dart';
 
 const _awcMetar = 'https://aviationweather.gov/api/data/metar';
 const _awcTaf = 'https://aviationweather.gov/api/data/taf';
@@ -23,13 +24,15 @@ class AwcClient {
     final tafJson = await _getList(_awcTaf, code, strings);
 
     DecodedMetar? metar;
-    if (metarJson.isNotEmpty) {
-      metar = decodeMetarFromAwc(metarJson.first as Map<String, dynamic>, code, languageCode: strings.languageCode);
+    final metarRec = pickLatestMetarRecord(metarJson);
+    if (metarRec != null) {
+      metar = decodeMetarFromAwc(metarRec, code, languageCode: strings.languageCode);
     }
 
     DecodedTaf? taf;
-    if (tafJson.isNotEmpty) {
-      taf = decodeTafFromAwc(tafJson.first as Map<String, dynamic>, code, languageCode: strings.languageCode);
+    final tafRec = pickLatestTafRecord(tafJson);
+    if (tafRec != null) {
+      taf = decodeTafFromAwc(tafRec, code, languageCode: strings.languageCode);
     }
 
     if (metar == null && taf == null) {
@@ -43,6 +46,7 @@ class AwcClient {
     final uri = Uri.parse(url).replace(queryParameters: {
       'ids': icao,
       'format': 'json',
+      'hours': '2',
     });
     try {
       final res = await http.get(uri, headers: {'User-Agent': _userAgent}).timeout(const Duration(seconds: 30));
