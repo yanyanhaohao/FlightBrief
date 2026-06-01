@@ -11,6 +11,7 @@ class DecodedMetar {
     required this.altimeter,
     required this.flightRules,
     required this.raw,
+    this.trend = '',
   });
 
   final String icao;
@@ -24,6 +25,8 @@ class DecodedMetar {
   final String altimeter;
   final String flightRules;
   final String raw;
+  /// Trend remark code, e.g. NOSIG (No Significant Change).
+  final String trend;
 }
 
 class DecodedTaf {

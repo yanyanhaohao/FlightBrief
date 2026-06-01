@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../content/flight_category_help.dart';
+import '../content/weather_term_help.dart';
 import '../l10n/app_strings.dart';
 import '../models/weather_models.dart';
 import '../services/favorites_store.dart';
+import '../services/taf_narrator.dart';
 import '../widgets/labeled_row.dart';
 
 class WeatherResultScreen extends StatefulWidget {
@@ -151,15 +153,17 @@ class _MetarCard extends StatelessWidget {
             Text('${l.obsTime} ${m.obsTime}', style: Theme.of(context).textTheme.bodySmall),
             const Divider(height: 24),
             _row(l.wind, m.wind),
-            _row(l.visibility, m.visibility),
+            _wxRow(context, l.visibility, m.visibility),
             _row(l.weather, m.weather),
-            _row(l.clouds, m.clouds),
+            _wxRow(context, l.clouds, m.clouds),
             _row(l.tempDew, '${m.temperature} / ${m.dewpoint}'),
             _row(l.altimeter, m.altimeter),
+            if (m.trend.isNotEmpty) _row(l.trend, l.trendExplain(m.trend)),
             LabeledRow(
               label: l.flightRules,
               value: m.flightRules,
               onHelp: () => FlightCategoryHelp.show(context),
+              helpTooltip: l.flightCategoryHelp,
             ),
             const SizedBox(height: 12),
             ExpansionTile(title: Text(l.rawReport), children: [SelectableText(m.raw)]),
@@ -188,16 +192,21 @@ class _TafCard extends StatelessWidget {
             Text('VALID ${t.validFrom} — ${t.validTo}', style: Theme.of(context).textTheme.bodySmall),
             const Divider(height: 24),
             _row(l.baseWind, t.wind),
-            _row(l.visibility, t.visibility),
+            _wxRow(context, l.visibility, t.visibility),
             _row(l.weather, t.weather),
-            _row(l.clouds, t.clouds),
+            _wxRow(context, l.clouds, t.clouds),
             if (t.changeGroups.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(l.changeGroups, style: Theme.of(context).textTheme.titleSmall),
-              ...t.changeGroups.map((g) => Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text('• $g', style: Theme.of(context).textTheme.bodySmall),
-                  )),
+              ...t.changeGroups.map(
+                (g) => Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    '• ${TafNarrator.narrate(g, l)}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+              ),
             ],
             const SizedBox(height: 12),
             ExpansionTile(title: Text(l.rawReport), children: [SelectableText(t.raw)]),
@@ -206,6 +215,20 @@ class _TafCard extends StatelessWidget {
       ),
     );
   }
+}
+
+bool _isCavok(String value) => value.trim().toUpperCase() == 'CAVOK';
+
+Widget _wxRow(BuildContext context, String label, String value) {
+  if (_isCavok(value)) {
+    return LabeledRow(
+      label: label,
+      value: value,
+      onHelp: () => WeatherTermHelp.showCavok(context),
+      helpTooltip: L10n.of(context).cavokHelpTitle,
+    );
+  }
+  return _row(label, value);
 }
 
 Widget _row(String label, String value) {

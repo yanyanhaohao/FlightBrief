@@ -24,12 +24,12 @@ class AwcClient {
 
     DecodedMetar? metar;
     if (metarJson.isNotEmpty) {
-      metar = decodeMetarFromAwc(metarJson.first as Map<String, dynamic>, code);
+      metar = decodeMetarFromAwc(metarJson.first as Map<String, dynamic>, code, languageCode: strings.languageCode);
     }
 
     DecodedTaf? taf;
     if (tafJson.isNotEmpty) {
-      taf = decodeTafFromAwc(tafJson.first as Map<String, dynamic>, code);
+      taf = decodeTafFromAwc(tafJson.first as Map<String, dynamic>, code, languageCode: strings.languageCode);
     }
 
     if (metar == null && taf == null) {

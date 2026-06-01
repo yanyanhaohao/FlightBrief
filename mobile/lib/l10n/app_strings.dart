@@ -114,11 +114,176 @@ class AppStrings {
   String get visibility => isEn ? 'Visibility' : '能见度';
   String get weather => isEn ? 'Weather' : '天气';
   String get clouds => isEn ? 'Clouds' : '云';
+  String get trend => isEn ? 'Trend' : '趋势';
+  String trendExplain(String code) {
+    switch (code.toUpperCase()) {
+      case 'NOSIG':
+        return isEn
+            ? 'NOSIG — No significant change expected in the next 2 hours'
+            : '预计随后 2 小时内无显著变化';
+      default:
+        return code;
+    }
+  }
+
+  String get termHelp => isEn ? 'What does this mean?' : '含义说明';
+  String get cavokHelpTitle => isEn ? 'CAVOK' : 'CAVOK 含义';
+  String get cavokHelpBody => isEn
+      ? 'CAVOK (Ceiling And Visibility OK) means:\n'
+          '• Visibility 10 km or more\n'
+          '• No cloud below 5000 ft, no towering cumulus or cumulonimbus\n'
+          '• No significant weather such as thunderstorm, fog, or heavy precipitation\n\n'
+          'For visibility and clouds, CAVOK indicates overall clear conditions.'
+      : 'CAVOK（Ceiling And Visibility OK，净空）表示：\n'
+          '• 能见度 10 公里或以上\n'
+          '• 5000 英尺以下无云，无浓积云或积雨云\n'
+          '• 无雷暴、大雾、强降水等显著天气\n\n'
+          '出现在能见度或云况栏时，表示总体天气良好、视野开阔。';
+
+  String get changeGroups => isEn ? 'Forecast changes' : '预报变化';
+
+  String tafPeriod(int fromDay, int fromHour, int toDay, int toHour) => isEn
+      ? '${fromDay}th ${fromHour.toString().padLeft(2, '0')}:00–${toDay}th ${toHour.toString().padLeft(2, '0')}:00 UTC'
+      : '${fromDay}日${fromHour.toString().padLeft(2, '0')}:00 至 ${toDay}日${toHour.toString().padLeft(2, '0')}:00（UTC）';
+
+  String tafTimeOnDay(int day, int hour) =>
+      isEn ? '${day}th ${hour.toString().padLeft(2, '0')}:00 UTC' : '${day}日${hour.toString().padLeft(2, '0')}:00（UTC）';
+
+  String tafFromTime(int day, int hour) =>
+      isEn ? '${day}th ${hour.toString().padLeft(2, '0')}:00 UTC' : '${day}日${hour.toString().padLeft(2, '0')}:00（UTC）';
+
+  String tafMaxTemp(int c, String when) => isEn ? 'Max temperature $c °C at $when' : '最高气温 $c °C，出现于 $when';
+  String tafMinTemp(int c, String when) => isEn ? 'Min temperature $c °C at $when' : '最低气温 $c °C，出现于 $when';
+
+  String tafTempoLine(String period, String detail) =>
+      isEn ? 'Temporary ($period): $detail' : '临时变化（$period）：$detail';
+
+  String tafBecmgLine(String period, String detail) =>
+      isEn ? 'Becoming ($period): $detail' : '逐渐转变（$period）：$detail';
+
+  String tafProbLine(int prob, String detail) =>
+      isEn ? '$prob% probability: $detail' : '发生概率 $prob%：$detail';
+
+  String tafProbTempoLine(int prob, String period, String detail) => isEn
+      ? '$prob% probability, temporary ($period): $detail'
+      : '发生概率 $prob%，临时变化（$period）：$detail';
+
+  String tafFmLine(String when, String detail) => isEn ? 'From $when: $detail' : '自 $when 起：$detail';
+
+  String get tafCavokPhrase => isEn ? 'Ceiling and visibility OK' : '净空良好（能见≥10 km，无低云及显著天气）';
+
+  String get tafNoDetail => isEn ? 'no further detail in group' : '该时段无更多要素';
+
+  String tafVisMeters(int m) {
+    if (m >= 9999) return isEn ? 'Visibility 10 km or more' : '能见度 10 公里或以上';
+    return isEn ? 'Visibility ${m} m' : '能见度 ${m} 米';
+  }
+
+  String tafVisSm(String sm) => isEn ? 'Visibility $sm' : '能见度 $sm';
+
+  String tafWindPhrase(
+    String dir,
+    int speed,
+    bool mps, {
+    int? gust,
+    String? varFrom,
+    String? varTo,
+  }) {
+    final unit = mps ? 'm/s' : 'kt';
+    final gustPart = gust != null ? (isEn ? ' gust $gust $unit' : '，阵风$gust $unit') : '';
+    final varPart = varFrom != null && varTo != null
+        ? (isEn ? ', direction varying $varFrom°–$varTo°' : '，风向在 ${varFrom}°–${varTo}° 之间变化')
+        : '';
+    return isEn
+        ? 'Wind $dir°, $speed $unit$gustPart$varPart'
+        : '风向 $dir°，风速 $speed $unit$gustPart$varPart';
+  }
+
+  String tafCloudLayer(String cover, String? height, String? type) {
+    final coverWord = _cloudCoverWord(cover);
+    if (height == null || height.isEmpty) return coverWord;
+    final ft = int.parse(height) * 100;
+    final extra = type != null ? ' ${_cloudTypeWord(type)}' : '';
+    return isEn ? '$coverWord, base $ft ft$extra' : '$coverWord，云底 $ft 英尺$extra';
+  }
+
+  String _cloudCoverWord(String cover) {
+    if (isEn) {
+      return switch (cover.toUpperCase()) {
+        'FEW' => 'Few clouds',
+        'SCT' => 'Scattered clouds',
+        'BKN' => 'Broken clouds',
+        'OVC' => 'Overcast',
+        'VV' => 'Vertical visibility layer',
+        _ => cover,
+      };
+    }
+    return switch (cover.toUpperCase()) {
+      'FEW' => '少云',
+      'SCT' => '散云',
+      'BKN' => '多云',
+      'OVC' => '阴天',
+      'VV' => '垂直能见度层',
+      _ => cover,
+    };
+  }
+
+  String _cloudTypeWord(String type) {
+    if (isEn) return type == 'CB' ? 'cumulonimbus' : 'towering cumulus';
+    return type == 'CB' ? '积雨云' : '浓积云';
+  }
+
+  String wxPhenomenon(String token) {
+    final t = token.toUpperCase();
+    if (isEn) {
+      return switch (t) {
+        'NSW' => 'No significant weather',
+        'TSRA' => 'Thunderstorm with rain',
+        'SHRA' => 'Rain showers',
+        'RA' => 'Rain',
+        'SN' => 'Snow',
+        'FG' => 'Fog',
+        'BR' => 'Mist',
+        'HZ' => 'Haze',
+        'TS' => 'Thunderstorm',
+        'DZ' => 'Drizzle',
+        'SQ' => 'Squalls',
+        'FC' => 'Funnel cloud',
+        'SS' => 'Sandstorm',
+        'DS' => 'Duststorm',
+        '+RA' => 'Heavy rain',
+        '-RA' => 'Light rain',
+        '+TSRA' => 'Heavy thunderstorm with rain',
+        '-TSRA' => 'Light thunderstorm with rain',
+        _ => token,
+      };
+    }
+    return switch (t) {
+      'NSW' => '无重要天气',
+      'TSRA' => '雷暴伴雨',
+      'SHRA' => '阵雨',
+      'RA' => '雨',
+      'SN' => '雪',
+      'FG' => '雾',
+      'BR' => '轻雾',
+      'HZ' => '霾',
+      'TS' => '雷暴',
+      'DZ' => '毛毛雨',
+      'SQ' => '飑',
+      'FC' => '漏斗云/龙卷',
+      'SS' => '沙暴',
+      'DS' => '尘暴',
+      '+RA' => '大雨',
+      '-RA' => '小雨',
+      '+TSRA' => '强雷暴伴雨',
+      '-TSRA' => '弱雷暴伴雨',
+      _ => token,
+    };
+  }
   String get tempDew => isEn ? 'Temp / dewpoint' : '气温 / 露点';
   String get altimeter => isEn ? 'Altimeter' : '气压';
   String get flightRules => isEn ? 'Flight category' : '飞行规则';
   String get baseWind => isEn ? 'Base wind' : 'BASE 风';
-  String get changeGroups => isEn ? 'Change groups' : '变化组';
   String get rawReport => isEn ? 'Raw text' : '原始报文';
 
   String get favoritesTitle => isEn ? 'Favorite airports' : '关注机场';

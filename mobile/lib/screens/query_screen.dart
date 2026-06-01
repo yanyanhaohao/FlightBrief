@@ -59,7 +59,7 @@ class _QueryScreenState extends State<QueryScreen> with WidgetsBindingObserver {
   double _corridorNm = 50;
   String? _routeError;
 
-  static const _maxRoutePoints = 5;
+  static const _maxRoutePoints = 20;
 
   @override
   void initState() {
@@ -173,6 +173,7 @@ class _QueryScreenState extends State<QueryScreen> with WidgetsBindingObserver {
         ),
       ),
     );
+    if (mounted) _icao.clear();
   }
 
   Future<void> _queryFavorite(FavoriteAirport fav) async {
