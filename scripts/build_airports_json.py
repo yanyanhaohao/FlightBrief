@@ -81,6 +81,17 @@ MANUAL_ZH: dict[str, list[str]] = {
     "RKSI": ["仁川", "首尔仁川", "仁川机场"],
     "VHHH": ["香港", "香港国际机场", "赤鱲角"],
     "RCTP": ["桃园", "台湾桃园", "桃园机场"],
+    "RCSS": ["松山", "台北松山", "松山机场"],
+    "RCKH": ["高雄", "高雄机场", "高雄国际机场"],
+    "RCMQ": ["台中", "清泉岗", "台中国际机场"],
+    "RCQC": ["澎湖", "马公", "澎湖机场"],
+    "RCBS": ["金门", "金门机场"],
+    "RCNN": ["台南", "台南机场"],
+    "RCFN": ["台东", "台东机场"],
+    "RCYU": ["花莲", "花莲机场"],
+    "RCFG": ["马祖南竿", "南竿", "马祖机场"],
+    "RCMT": ["马祖北竿", "北竿"],
+    "RCKU": ["嘉义", "嘉义机场"],
     "ZUUU": ["双流", "成都双流"],
     "ZUTF": ["天府", "成都天府", "天府机场"],
     "ZBAA": ["首都", "北京首都"],
@@ -238,21 +249,28 @@ def main() -> None:
             name_zh = mz.get("name_zh", "")
             geo_names = geonames.get(geoid, []) if geoid else []
 
-            rows.append(
-                {
-                    "icao": ident,
-                    "iata": iata,
-                    "name": name,
-                    "city": city,
-                    "country": country,
-                    "metro": normalize_metro(city),
-                    "city_zh": city_zh,
-                    "name_zh": name_zh,
-                    "country_zh": COUNTRY_ZH.get(country, []),
-                    "zh": [],
-                    "_geonames": geo_names,
-                }
-            )
+            lat_s = (row.get("latitude_deg") or "").strip()
+            lon_s = (row.get("longitude_deg") or "").strip()
+            lat = float(lat_s) if lat_s else None
+            lon = float(lon_s) if lon_s else None
+
+            rec: dict = {
+                "icao": ident,
+                "iata": iata,
+                "name": name,
+                "city": city,
+                "country": country,
+                "metro": normalize_metro(city),
+                "city_zh": city_zh,
+                "name_zh": name_zh,
+                "country_zh": COUNTRY_ZH.get(country, []),
+                "zh": [],
+                "_geonames": geo_names,
+            }
+            if lat is not None and lon is not None:
+                rec["lat"] = lat
+                rec["lon"] = lon
+            rows.append(rec)
 
     propagate_city_zh(rows)
     for row in rows:

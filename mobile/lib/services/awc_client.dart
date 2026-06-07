@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import '../l10n/app_strings.dart';
 import '../models/weather_models.dart';
+import 'airport_resolver.dart';
 import 'decoder.dart';
 import 'awc_record_picker.dart';
 
@@ -16,6 +17,7 @@ class AwcClient {
     String icao, {
     String? resolveNote,
     AppStrings? l,
+    AirportEntry? entry,
   }) async {
     final strings = l ?? const AppStrings('zh');
     final code = icao.toUpperCase();
@@ -36,7 +38,7 @@ class AwcClient {
     }
 
     if (metar == null && taf == null) {
-      throw StateError(strings.awcNoDataFor(code));
+      throw StateError(await AirportResolver.awcNoDataMessage(code, strings, entry: entry));
     }
 
     return (bundle: WeatherBundle(metar: metar, taf: taf), resolveNote: resolveNote);

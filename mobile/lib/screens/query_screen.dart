@@ -19,6 +19,7 @@ import '../services/route_point_resolver.dart';
 import '../widgets/airport_autocomplete_field.dart';
 import '../widgets/route_point_search_field.dart';
 import 'import_route_config_screen.dart';
+import 'agent_chat_screen.dart';
 import 'favorites_screen.dart';
 import 'saved_routes_screen.dart';
 import 'sigmet_result_screen.dart';
@@ -127,7 +128,7 @@ class _QueryScreenState extends State<QueryScreen> with WidgetsBindingObserver {
     try {
       final outcome = await AirportResolver.search(_icao.text, L10n.of(context));
       if (outcome.isResolved) {
-        await _openWeatherResult(outcome.icao!, resolveNote: outcome.note);
+        await _openWeatherResult(outcome.icao!, resolveNote: outcome.note, entry: outcome.entry);
       } else if (outcome.isAmbiguous) {
         setState(() => _metarInfo = outcome.message);
       } else {
@@ -150,7 +151,7 @@ class _QueryScreenState extends State<QueryScreen> with WidgetsBindingObserver {
       final l = L10n.of(context);
       final query = _icao.text.trim();
       final note = l.selectedNote(AirportResolver.displayLabel(entry, query: query, preferEnglish: l.isEn));
-      await _openWeatherResult(entry.icao, resolveNote: note);
+      await _openWeatherResult(entry.icao, resolveNote: note, entry: entry);
     } catch (e) {
       setState(() => _metarError = _friendlyError(e));
     } finally {
@@ -158,9 +159,9 @@ class _QueryScreenState extends State<QueryScreen> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _openWeatherResult(String icao, {String? resolveNote}) async {
+  Future<void> _openWeatherResult(String icao, {String? resolveNote, AirportEntry? entry}) async {
     final l = L10n.of(context);
-    final fetched = await _awc.fetchByIcao(icao, resolveNote: resolveNote, l: l);
+    final fetched = await _awc.fetchByIcao(icao, resolveNote: resolveNote, l: l, entry: entry);
     if (!mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute(
@@ -360,6 +361,12 @@ class _QueryScreenState extends State<QueryScreen> with WidgetsBindingObserver {
     widget.onLogout?.call();
   }
 
+  Future<void> _openAgentChat() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const AgentChatScreen()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -370,6 +377,11 @@ class _QueryScreenState extends State<QueryScreen> with WidgetsBindingObserver {
       appBar: AppBar(
         title: Text(l.appName),
         actions: [
+          IconButton(
+            onPressed: _openAgentChat,
+            icon: const Icon(Icons.smart_toy_outlined),
+            tooltip: l.agentOpen,
+          ),
           TextButton(
             onPressed: () => LocaleService.instance.toggleLanguage(),
             child: Text(l.isEn ? l.languageSwitchToZh : l.languageSwitchToEn),

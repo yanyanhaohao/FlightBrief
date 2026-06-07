@@ -1,17 +1,21 @@
-# taf_metar_mobile
+# FlightBrief mobile app
 
-A new Flutter project.
+Flutter Android client for **航报通 / FlightBrief**.
 
-## Getting Started
+See the [repository README](../README.md) for features, architecture, and build instructions.
 
-This project is a starting point for a Flutter application.
+## Weather assistant
 
-A few resources to get you started if this is your first Flutter project:
+- Screens: `lib/screens/agent_chat_screen.dart`
+- Open-Meteo client: `lib/services/open_meteo_client.dart`
+- Windy-style UI: `lib/widgets/agent_windy_forecast_panel.dart`, `agent_windy_aqi_panel.dart`
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Secrets (never commit)
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Copy `secrets/dart_defines.example.json` → `secrets/dart_defines.json` and fill your key locally.  
+`dart_defines.json` is gitignored; only the example file is tracked.
+
+```powershell
+.\run_with_agent.ps1      # debug with LLM
+.\build_release_apk.ps1   # release APK (optional embedded LLM)
+```

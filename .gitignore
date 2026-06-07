@@ -13,5 +13,8 @@ mobile/.flutter-plugins-dependencies
 
 *.apk
 taf-metar-mobile-release.apk
+taf-metar-mobile-release.apk.*
+*.apk.*
 backend/.env
+mobile/secrets/dart_defines.json
 **/.venv/

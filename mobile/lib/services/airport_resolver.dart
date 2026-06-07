@@ -16,6 +16,8 @@ class AirportEntry {
     this.nameZh = '',
     this.countryZh = const [],
     this.zh = const [],
+    this.lat,
+    this.lon,
   });
 
   final String icao;
@@ -28,6 +30,10 @@ class AirportEntry {
   final String nameZh;
   final List<String> countryZh;
   final List<String> zh;
+  final double? lat;
+  final double? lon;
+
+  bool get hasCoords => lat != null && lon != null;
 
   factory AirportEntry.fromJson(Map<String, dynamic> j) => AirportEntry(
         icao: (j['icao'] as String).toUpperCase(),
@@ -40,6 +46,8 @@ class AirportEntry {
         nameZh: j['name_zh'] as String? ?? '',
         countryZh: (j['country_zh'] as List<dynamic>? ?? []).map((e) => e.toString()).toList(),
         zh: (j['zh'] as List<dynamic>? ?? []).map((e) => e.toString()).toList(),
+        lat: (j['lat'] as num?)?.toDouble(),
+        lon: (j['lon'] as num?)?.toDouble(),
       );
 }
 
@@ -150,7 +158,7 @@ class AirportResolver {
       return AirportSearchResult.notFound(l.iataNotFound(upper));
     }
 
-    final matches = _findNameMatches(cat, text);
+    final matches = _finalizeMatches(_findNameMatches(cat, text), text);
     if (matches.length == 1) {
       final a = matches.first;
       return AirportSearchResult.resolved(icao: a.icao, entry: a, note: l.identifiedNote(_note(a, text, l)));
@@ -176,7 +184,7 @@ class AirportResolver {
     final upper = compact.toUpperCase();
 
     if (_containsHan(compact)) {
-      return _findChineseMatches(cat, compact).take(limit).toList();
+      return _finalizeMatches(_findChineseMatches(cat, compact), compact).take(limit).toList();
     }
 
     if (RegExp(r'^[A-Z0-9]+$').hasMatch(upper)) {
@@ -192,7 +200,122 @@ class AirportResolver {
       return _sortMatches(byIcao.values.toList()).take(limit).toList();
     }
 
-    return _findNameMatches(cat, text).take(limit).toList();
+    return _finalizeMatches(_findNameMatches(cat, text), text).take(limit).toList();
+  }
+
+  /// City-name queries like「高雄」can match many local airfields; keep AWC-likely commercial airports.
+  static List<AirportEntry> _finalizeMatches(List<AirportEntry> matches, String query) {
+    return _sortMatches(_refineMatches(matches, query));
+  }
+
+  static List<AirportEntry> _refineMatches(List<AirportEntry> matches, String query) {
+    if (matches.length <= 1) return matches;
+
+    final specific = matches.where((a) => _matchesSpecificChineseQuery(a, query)).toList();
+    if (specific.length == 1) return specific;
+    if (specific.length > 1 && specific.length < matches.length) {
+      return _preferPrimaryAirports(specific, query);
+    }
+
+    if (_isCityLevelChineseQuery(query, matches)) {
+      final primary = _preferPrimaryAirports(matches, query);
+      if (primary.isNotEmpty) return primary;
+    }
+
+    return matches;
+  }
+
+  /// True when the query matches an airport-specific alias, not only the shared city name.
+  static bool _matchesSpecificChineseQuery(AirportEntry a, String query) {
+    final q = query.replaceAll(' ', '');
+    if (q.isEmpty) return false;
+
+    bool specificAlias(String alias) {
+      final t = alias.replaceAll(' ', '');
+      if (t.isEmpty || !_zhMatches(q, t)) return false;
+      final city = a.cityZh.replaceAll(' ', '');
+      if (t == city) return false;
+      if (city.isNotEmpty && t == '$city${a.nameZh}'.replaceAll(' ', '')) return true;
+      return t.length > city.length;
+    }
+
+    if (a.nameZh.isNotEmpty && specificAlias(a.nameZh)) return true;
+    return a.zh.any(specificAlias);
+  }
+
+  static bool _isCityLevelChineseQuery(String query, List<AirportEntry> matches) {
+    final q = query.replaceAll(' ', '');
+    if (q.isEmpty || matches.length < 2) return false;
+
+    final citiesZh = matches.map((a) => a.cityZh.replaceAll(' ', '')).where((c) => c.isNotEmpty).toSet();
+    if (citiesZh.length == 1) {
+      final city = citiesZh.first;
+      if (q == city || (q.length >= 2 && city.contains(q))) return true;
+    }
+
+    final sharedCityHits = matches.where((a) {
+      final city = a.cityZh.replaceAll(' ', '');
+      return city.isNotEmpty && _zhMatches(q, city);
+    }).length;
+    if (sharedCityHits == matches.length) return true;
+
+    return _isCityLevelEnglishQuery(q.toLowerCase(), matches);
+  }
+
+  static bool _isCityLevelEnglishQuery(String query, List<AirportEntry> matches) {
+    if (query.isEmpty || matches.length < 2) return false;
+    final cities = matches.map((a) => a.city.toLowerCase()).where((c) => c.isNotEmpty).toSet();
+    if (cities.isEmpty) return false;
+
+    bool cityMatch(String city) {
+      final c = city.toLowerCase();
+      final base = c.split('(').first.trim();
+      return query == c ||
+          query == base ||
+          (query.length >= 3 && (c.contains(query) || base.contains(query)));
+    }
+
+    if (cities.length == 1 && cityMatch(cities.first)) return true;
+
+    final shared = matches.where((a) => cityMatch(a.city)).length;
+    return shared == matches.length;
+  }
+
+  static List<AirportEntry> _preferPrimaryAirports(List<AirportEntry> matches, String query) {
+    final primary = matches.where(_isPrimaryCommercialAirport).toList();
+    if (primary.isNotEmpty) return primary;
+    return matches;
+  }
+
+  static bool _isPrimaryCommercialAirport(AirportEntry a) {
+    if (_isSecondaryAirfield(a)) return false;
+    final name = a.name.toLowerCase();
+    final nameZh = a.nameZh;
+    if (nameZh.contains('国际') || name.contains('international')) return true;
+    if (a.iata.length == 3 && (nameZh.contains('机场') || name.contains('airport'))) {
+      return !name.contains('air base') && !name.contains('air force');
+    }
+    return false;
+  }
+
+  static bool _isSecondaryAirfield(AirportEntry a) {
+    final blob = '${a.name} ${a.nameZh} ${a.city} ${a.cityZh}'.toLowerCase();
+    final nameLower = a.name.toLowerCase();
+    // OurAirports often labels Taiwan civil fields as "… International Airport / … Air Base".
+    if (a.iata.length == 3 && nameLower.contains('international airport') && nameLower.contains('air base')) {
+      return false;
+    }
+    if (blob.contains('air force') || blob.contains('afb') || blob.contains('air base') || blob.contains('空军')) {
+      return true;
+    }
+    if (blob.contains('dongsha') ||
+        blob.contains('pratas') ||
+        blob.contains('taiping island') ||
+        blob.contains('东沙') ||
+        blob.contains('太平岛')) {
+      return true;
+    }
+    return false;
   }
 
   static bool _shouldSuggest(String text) {
@@ -366,6 +489,70 @@ class AirportResolver {
     }
     if (a.country.isNotEmpty) parts.add(a.country);
     return parts.join(' · ');
+  }
+
+  /// AWC has no METAR/TAF: plain message, or same-city main airport when [entry] is non-primary.
+  static Future<String> awcNoDataMessage(String icao, AppStrings l, {AirportEntry? entry}) async {
+    final code = icao.toUpperCase();
+    entry ??= (await AirportCatalog.load()).byIcao(code);
+    if (entry == null || !_isSecondaryAirfield(entry)) return l.awcNoDataPlain(code);
+
+    final alternates = await cityPrimaryAlternates(entry);
+    if (alternates.isEmpty) return l.awcNoDataPlain(code);
+
+    final city = awcCityLabel(entry, l);
+    final examples = alternates.take(2).map(awcAlternateCodes).join(' / ');
+    return l.awcNoDataWithAlternate(code, city, examples);
+  }
+
+  /// Other primary commercial airports in the same city/metro (excluding [entry]).
+  static Future<List<AirportEntry>> cityPrimaryAlternates(AirportEntry entry) async {
+    if (entry.metro.isEmpty) return [];
+    final cat = await AirportCatalog.load();
+    final key = '${entry.country}|${entry.metro}';
+    final peers = cat._all
+        .where(
+          (a) =>
+              a.icao != entry.icao &&
+              '${a.country}|${a.metro}' == key &&
+              _isPrimaryCommercialAirport(a) &&
+              !_isSecondaryAirfield(a),
+        )
+        .toList();
+    return _sortPrimaryAlternates(peers);
+  }
+
+  static String awcCityLabel(AirportEntry entry, AppStrings l) {
+    if (l.isEn) {
+      final city = entry.city.split('(').first.trim();
+      if (city.isNotEmpty) return city;
+      return entry.name.split('/').first.trim();
+    }
+    if (entry.cityZh.isNotEmpty) return entry.cityZh;
+    final city = entry.city.split('(').first.trim();
+    return city.isNotEmpty ? city : entry.name;
+  }
+
+  static String awcAlternateCodes(AirportEntry a) {
+    if (a.iata.isNotEmpty) return '${a.iata} / ${a.icao}';
+    return a.icao;
+  }
+
+  static List<AirportEntry> _sortPrimaryAlternates(List<AirportEntry> list) {
+    list.sort((a, b) {
+      final ai = _prefersAsAwcAlternate(a);
+      final bi = _prefersAsAwcAlternate(b);
+      if (ai != bi) return ai - bi;
+      return a.icao.compareTo(b.icao);
+    });
+    return list;
+  }
+
+  static int _prefersAsAwcAlternate(AirportEntry a) {
+    var score = 0;
+    if (a.name.toLowerCase().contains('international') || a.nameZh.contains('国际')) score -= 2;
+    if (a.iata.isNotEmpty) score -= 1;
+    return score;
   }
 
   static List<String> hintExamples(AppStrings l) => l.airportHintExamples();

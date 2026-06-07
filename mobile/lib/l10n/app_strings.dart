@@ -30,6 +30,77 @@ class AppStrings {
   String get noRouteWaypoints => isEn ? 'No waypoints yet' : '尚未添加航路点';
   String routeBuffer(int nm) => isEn ? 'Route buffer: $nm NM' : '航路缓冲区：$nm NM';
   String get queryRouteWx => isEn ? 'Query route wx' : '查询航路天气';
+
+  String get agentTitle => isEn ? 'Weather assistant' : '智能助手';
+  String get agentOpen => isEn ? 'Weather assistant' : '智能助手';
+  String get agentSettings => isEn ? 'Assistant settings' : '助手设置';
+  String get agentConfigure => isEn ? 'Configure' : '去配置';
+  String get agentNoKeyBanner => isEn
+      ? 'LLM not configured — local parsing still works. Weather uses Open-Meteo ECMWF API.'
+      : '本安装包未内置 LLM Key — 仍可用本地规则查询。天气数据来自 Open-Meteo ECMWF API。';
+  String get agentEmptyTitle => isEn ? 'Ask about city weather' : '问我任意城市天气';
+  String get agentEmptySubtitle => isEn
+      ? 'Weather from Open-Meteo ECMWF API (IFS 0.25° model forecast, not surface observations).'
+      : '天气数据来自 Open-Meteo ECMWF API（IFS 0.25° 模式预报，非地面观测）。';
+  String get agentAirQualitySourceNote => isEn
+      ? 'Air quality from Open-Meteo Air Quality API (CAMS model).'
+      : '空气质量来自 Open-Meteo Air Quality API（CAMS 模式）。';
+  String get agentModelForecastDisclaimer => isEn
+      ? 'Model output only — not official observations.'
+      : '均为模式预报结果，非官方实况观测。';
+  String get agentInputHint => isEn ? 'Beijing weather or air quality?' : '北京天气或空气质量怎么样？';
+  String get agentRecentQuestions => isEn ? 'Recent questions' : '最近提问';
+  String get agentWorking => isEn ? 'Working…' : '处理中…';
+  String get agentNoAnswer => isEn ? 'No answer generated.' : '未生成回答。';
+  String get agentApiKeyConfigured => isEn ? 'Configured (tap to change)' : '已配置（点击修改）';
+  String get agentApiKeyNotSet => isEn ? 'Not set (tap to add)' : '未配置（点击添加）';
+  String get agentApiKeyEditHint => isEn ? 'Enter new key; leave blank to keep current' : '输入新 Key；留空则保持不变';
+  String get cancel => isEn ? 'Cancel' : '取消';
+  String get confirm => isEn ? 'OK' : '确定';
+  String get agentSettingsHelp => isEn
+      ? 'Optional override. Release APKs built with build_release_apk.ps1 already include LLM settings — installers need not change anything.'
+      : '可选覆盖项。用 build_release_apk.ps1 打的正式包已内置 LLM 配置，安装者无需修改。';
+  String get agentApiKeyLabel => isEn ? 'API Key' : 'API Key';
+  String get agentBaseUrlLabel => isEn ? 'Base URL' : '接口地址';
+  String get agentModelLabel => isEn ? 'Model' : '模型';
+  String get agentSaveSettings => isEn ? 'Save' : '保存';
+  String get agentSettingsSaved => isEn ? 'Settings saved' : '设置已保存';
+  String get agentCardModelNote => isEn
+      ? 'Model forecast via Open-Meteo ECMWF API — not surface observations.'
+      : '模式预报 · Open-Meteo ECMWF API · 非地面观测';
+  String get agentCardAqiTitle => isEn ? 'Air Quality' : '空气质量';
+  String get agentCardForecastTitle => isEn ? 'Daily forecast' : '逐日预报';
+  String get agentCardForecastSwipeHint => isEn ? 'Swipe left for trends' : '左滑查看趋势';
+  String get agentCardForecastTrendTitle => isEn ? 'Hourly trends' : '逐时趋势';
+  String get agentCardMetricTemp => isEn ? 'Temp' : '温度';
+  String get agentCardMetricHumidity => isEn ? 'Humidity' : '湿度';
+  String get agentCardMetricWind => isEn ? 'Wind' : '风速';
+  String get agentCardMetricPrecipProb => isEn ? 'Rain %' : '降水概率';
+  String get agentChartScrollHint => isEn ? 'Swipe chart horizontally' : '图表左右滑动';
+  String get agentChartFullscreen => isEn ? 'Full screen' : '全屏';
+  String get agentChartFullscreenHint =>
+      isEn ? 'Swipe hourly columns horizontally' : '逐时表格可左右滑动';
+  String get agentChartTapDotHint => isEn ? 'Tap a day above to jump' : '点击上方日期跳转';
+  String get agentWindyTapHint => isEn ? 'Tap an hour column · swipe for more' : '点击小时列 · 左右滑动查看更多';
+  String get agentWindyRowHour => isEn ? 'Hour' : '小时';
+  String get agentWindyRowTemp => isEn ? 'Temp °C' : '温度 °C';
+  String get agentWindyRowRain => isEn ? 'Rain mm' : '雨 mm';
+  String get agentWindyRowHumidity => isEn ? 'RH %' : '湿度 %';
+  String get agentWindyRowWind => isEn ? 'Wind m/s' : '风 m/s';
+  String get agentWindyRowGust => isEn ? 'Gust m/s' : '阵风 m/s';
+  String get agentWindyRowDir => isEn ? 'Dir' : '风向';
+  String get agentWindyRowAqi => isEn ? 'AQI' : 'AQI';
+  String get agentWindyRowPm25 => isEn ? 'PM2.5' : 'PM2.5';
+  String get agentWindyRowPm10 => isEn ? 'PM10' : 'PM10';
+  String get agentWindyRowO3 => isEn ? 'O₃' : 'O₃';
+  String agentCardFeelsLike(String temp) => isEn ? 'Feels like ${temp}°C' : '体感 ${temp}°C';
+  String agentCardHumidity(String value) => isEn ? 'Humidity $value' : '湿度 $value';
+  String agentCardWind(String speed, String dir) {
+    if (dir.isEmpty) return isEn ? 'Wind $speed km/h' : '风速 $speed km/h';
+    return isEn ? 'Wind $speed km/h $dir' : '风速 $speed km/h $dir风';
+  }
+  String agentCardPrecip(String mm) => isEn ? 'Precip $mm mm' : '降水 $mm mm';
+
   String get saveRoute => isEn ? 'Save route' : '保存航路';
   String get unsaveRoute => isEn ? 'Remove saved route' : '取消保存航路';
   String get routeSaved => isEn ? 'Route saved' : '已保存航路';
@@ -65,8 +136,9 @@ class AppStrings {
 
   String maxRoutePointsN(int n) => isEn ? 'At most $n waypoints' : '最多 $n 个航路点';
   String get airportAlreadyOnRoute => isEn ? 'Airport already on route' : '该机场已在航路中';
-  String coordsFetchFailed(String icao) =>
-      isEn ? 'Cannot get coordinates for $icao (AWC)' : '无法获取 $icao 坐标（AWC）';
+  String coordsFetchFailed(String icao) => isEn
+      ? 'Cannot get coordinates for $icao'
+      : '无法获取 $icao 坐标';
   String get needTwoWaypointsToSave => isEn ? 'Need at least 2 waypoints to save' : '至少 2 个航路点才能保存';
   String get needTwoWaypointsToQuery => isEn ? 'Add at least 2 waypoints' : '请至少添加 2 个航路点';
 
@@ -436,8 +508,12 @@ class AppStrings {
   String get station => isEn ? 'Station' : '关联台站';
   String distanceFromRouteNm(int nm) => isEn ? '~$nm NM from route' : '距航路约 $nm NM';
 
-  String awcNoDataFor(String code) =>
-      isEn ? 'No METAR/TAF for $code (AWC has no data)' : '未找到 $code 的 METAR/TAF（AWC 暂无数据）';
+  String awcNoDataPlain(String code) =>
+      isEn ? 'No METAR/TAF for $code.' : '暂无 $code 的 METAR/TAF。';
+
+  String awcNoDataWithAlternate(String code, String cityLabel, String examples) => isEn
+      ? 'No METAR/TAF for $code. Try the main airport for $cityLabel (e.g. $examples).'
+      : '暂无 $code 的 METAR/TAF。可改查$cityLabel主要机场（如 $examples）。';
   String awcRequestFailed(int code) =>
       isEn ? 'AWC request failed ($code)' : 'AWC 请求失败: $code';
   String get sigmetNetworkTimeout => isEn
@@ -470,6 +546,7 @@ class AppStrings {
 
   String friendlyError(Object e) {
     final s = e.toString();
+    if (s.startsWith('Bad state: ')) return s.substring('Bad state: '.length);
     if (s.startsWith('FormatException: ')) return s.substring('FormatException: '.length);
     if (s.startsWith('StateError: ')) return s.substring('StateError: '.length);
     if (s.startsWith('Exception: ')) return s.substring('Exception: '.length);

@@ -33,6 +33,15 @@
 - Full **Chinese / English** UI toggle
 - **Guest mode** — core weather features work without an account
 
+### Weather assistant (optional LLM)
+
+- **Natural-language queries** for city weather and **air quality** (e.g. “北京明天空气质量怎么样？”)
+- Data from **Open-Meteo** (ECMWF weather forecast + CAMS air quality model) — not AWC surface obs
+- **Windy-style cards**: daily strip + scrollable hourly grid for weather trends and AQI (US AQI, PM2.5, PM10, O₃)
+- Works **without an API key** via local intent parsing; optional **DeepSeek-compatible LLM** for richer answers
+- **Recent questions** chips above the input (last 10, stored on device)
+- LLM keys are **never committed to git** — see [Release build](#release-apk) below
+
 ### Optional auth backend
 
 - Register / log in via a small **FastAPI** server (JWT)
@@ -50,16 +59,22 @@
          │
          │ HTTPS (METAR / TAF / SIGMET / PIREP)
          ▼
-┌─────────────────┐
-│ AviationWeather │
-│ .gov (AWC)      │
-└─────────────────┘
+┌─────────────────┐     HTTPS (optional)    ┌──────────────────┐
+│ AviationWeather │                         │ Open-Meteo APIs  │
+│ .gov (AWC)      │                         │ ECMWF + CAMS AQI │
+└─────────────────┘                         └──────────────────┘
+         ▲                                           ▲
+         │                                           │
+         └────────────── Flutter app ────────────────┘
+                    (weather assistant)
 ```
 
 | Component | Choice |
 |-----------|--------|
 | Mobile client | **Flutter** (Android) |
 | Weather API | **AWC** — direct from device |
+| City weather / AQI assistant | **Open-Meteo** (forecast + air quality) |
+| Optional LLM | **DeepSeek-compatible** API via `--dart-define` (local file, gitignored) |
 | Decode | **On-device Dart** (AWC JSON + lightweight parsing) |
 | Airport catalog | **OurAirports** + merged Chinese aliases (`airports.json`) |
 | Maps | **flutter_map** + cached OpenStreetMap tiles |
@@ -74,9 +89,10 @@ taf-metar-mobile/
 ├── mobile/                 Flutter app (FlightBrief)
 │   ├── lib/
 │   │   ├── l10n/           Chinese / English strings
-│   │   ├── screens/        Home, results, favorites, routes
-│   │   ├── services/       AWC clients, decoders, airport resolver
-│   │   └── widgets/        Map layers, autocomplete search
+│   │   ├── screens/        Home, results, favorites, routes, weather assistant
+│   │   ├── services/       AWC clients, decoders, Open-Meteo, weather agent
+│   │   └── widgets/        Map layers, autocomplete, Windy-style forecast cards
+│   ├── secrets/            LLM keys (gitignored — see example file only in repo)
 │   └── assets/
 │       └── airports.json   Global airport dictionary
 ├── backend/                Optional FastAPI auth server
@@ -102,14 +118,37 @@ flutter pub get
 flutter run
 ```
 
-**Release APK:**
+The weather assistant works without LLM configuration (local rule parsing). To enable DeepSeek-compatible replies during development:
+
+```powershell
+cd mobile
+copy secrets\dart_defines.example.json secrets\dart_defines.json
+# Edit secrets\dart_defines.json — do NOT commit this file
+.\run_with_agent.ps1
+```
+
+## Release APK
+
+**Do not commit `mobile/secrets/dart_defines.json`** — it is listed in `.gitignore`. Only `dart_defines.example.json` belongs in the repo.
+
+```powershell
+cd mobile
+copy secrets\dart_defines.example.json secrets\dart_defines.json
+# Fill AGENT_API_KEY locally if you want LLM baked into the release build
+.\build_release_apk.ps1
+```
+
+Outputs:
+
+- `mobile/build/app/outputs/flutter-apk/app-release.apk`
+- `../taf-metar-mobile-release.apk` (also gitignored)
+
+Plain release without embedded LLM keys:
 
 ```bash
 cd mobile
 flutter build apk --release
 ```
-
-Output: `mobile/build/app/outputs/flutter-apk/app-release.apk`
 
 ---
 
@@ -164,8 +203,10 @@ dart run flutter_launcher_icons
 ## Data & privacy
 
 - **AWC** provides public aviation weather; an internet connection is required for METAR, TAF, SIGMET, and PIREP.
+- **Open-Meteo** provides city forecast and CAMS air-quality model data for the optional weather assistant.
 - PIREP coverage is dense over the US and North Atlantic; sparse in some regions (e.g. Asia).
-- Favorites, saved routes, and language preference are stored **on device only**.
+- Favorites, saved routes, language preference, and recent assistant questions are stored **on device only**.
+- LLM API keys live in **`mobile/secrets/dart_defines.json`** (gitignored) or app settings override — never push real keys to GitHub.
 - If you enable notifications, the app checks favorite airports while in the foreground (~every 5 minutes).
 
 AWC is a US government service. FlightBrief is not affiliated with the FAA or NWS.

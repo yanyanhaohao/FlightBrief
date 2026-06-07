@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 
+import '../models/agent_settings.dart';
 import '../models/custom_route_template.dart';
 import '../models/custom_waypoint.dart';
 import '../models/favorite.dart';
@@ -19,6 +20,7 @@ class AppLocalStore {
   static const _settingsFile = 'app_settings.json';
   static const _customWaypointsFile = 'custom_waypoints.json';
   static const _customRouteTemplatesFile = 'custom_route_templates.json';
+  static const _agentRecentQuestionsFile = 'agent_recent_questions.json';
 
   Future<File> _file(String name) async {
     final dir = await getApplicationDocumentsDirectory();
@@ -108,6 +110,36 @@ class AppLocalStore {
     await (await _file(_settingsFile)).writeAsString(jsonEncode(j));
   }
 
+  Future<AgentSettings> loadAgentSettings() async {
+    try {
+      final text = await (await _file(_settingsFile)).readAsString();
+      final j = Map<String, dynamic>.from(jsonDecode(text) as Map);
+      return AgentSettings(
+        apiKey: j['agentApiKey']?.toString() ?? '',
+        baseUrl: j['agentBaseUrl']?.toString().trim().isNotEmpty == true
+            ? j['agentBaseUrl'].toString()
+            : 'https://api.deepseek.com',
+        model: j['agentModel']?.toString().trim().isNotEmpty == true
+            ? j['agentModel'].toString()
+            : 'deepseek-chat',
+      );
+    } catch (_) {
+      return const AgentSettings();
+    }
+  }
+
+  Future<void> saveAgentSettings(AgentSettings settings) async {
+    Map<String, dynamic> j = {};
+    try {
+      final text = await (await _file(_settingsFile)).readAsString();
+      j = Map<String, dynamic>.from(jsonDecode(text) as Map);
+    } catch (_) {}
+    j['agentApiKey'] = settings.apiKey;
+    j['agentBaseUrl'] = settings.baseUrl;
+    j['agentModel'] = settings.model;
+    await (await _file(_settingsFile)).writeAsString(jsonEncode(j));
+  }
+
   Future<List<CustomWaypoint>> loadCustomWaypoints() async {
     try {
       final text = await (await _file(_customWaypointsFile)).readAsString();
@@ -144,5 +176,19 @@ class AppLocalStore {
       'routes': items.map((r) => r.toJson()).toList(),
     };
     await (await _file(_customRouteTemplatesFile)).writeAsString(jsonEncode(payload));
+  }
+
+  Future<List<String>> loadAgentRecentQuestions() async {
+    try {
+      final text = await (await _file(_agentRecentQuestionsFile)).readAsString();
+      final list = jsonDecode(text) as List<dynamic>;
+      return list.map((e) => e.toString()).where((s) => s.trim().isNotEmpty).toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> saveAgentRecentQuestions(List<String> questions) async {
+    await (await _file(_agentRecentQuestionsFile)).writeAsString(jsonEncode(questions));
   }
 }
