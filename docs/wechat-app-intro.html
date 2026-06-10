@@ -1,0 +1,151 @@
+<!--
+  航报通 · 公众号图文 HTML（图片已内嵌 Base64，单文件即可预览）
+
+  【本地预览】双击本文件用浏览器打开，占位图应直接显示。
+
+  【换成真实 App 截图】
+  1. 截图保存为 PNG/JPG
+  2. 在线工具或 PowerShell 转为 base64，替换对应 img 的 src：
+     data:image/png;base64,你的Base64字符串
+  3. 或在公众号后台用「插入图片」上传，不必改 HTML
+
+  【发公众号】微信对单图 base64 大小有限制；正式发布建议用编辑器上传图片。
+-->
+
+<section style="box-sizing:border-box;font-size:16px;color:#333;line-height:1.8;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;padding:0;margin:0;">
+
+  <!-- ========== 头图 / 封面 ========== -->
+  <section style="text-align:center;padding:24px 16px 16px;background:linear-gradient(180deg,#e3f2fd 0%,#ffffff 100%);">
+    <p style="font-size:13px;color:#1565c0;letter-spacing:2px;margin:0 0 8px;">FLIGHTBRIEF · 航报通</p>
+    <p style="font-size:26px;font-weight:bold;color:#0d47a1;margin:0 0 12px;line-height:1.4;">飞行员的手机场报助手<br/>现在也能「开口问」城市天气</p>
+    <p style="font-size:15px;color:#546e7a;margin:0;line-height:1.7;">全球 METAR/TAF · 航路危险天气 · 智能城市预报与空气质量<br/>Android 本地解码 · 中英双语 · 无需账号即可查报文</p>
+  </section>
+
+  <!-- 封面截图：建议 App 首页 + Logo -->
+  <section style="padding:8px 16px 20px;text-align:center;">
+    <p style="font-size:12px;color:#999;margin:0 0 6px;">▼ 图1 · 封面（本地预览见占位图，发公众号请上传真实截图）</p>
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3NTAiIGhlaWdodD0iNDIwIiB2aWV3Qm94PSIwIDAgNzUwIDQyMCI+CiAgPHJlY3Qgd2lkdGg9Ijc1MCIgaGVpZ2h0PSI0MjAiIGZpbGw9IiNlM2YyZmQiLz4KICA8cmVjdCB4PSI0MCIgeT0iNDAiIHdpZHRoPSI2NzAiIGhlaWdodD0iMzQwIiByeD0iMTYiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzkwY2FmOSIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtZGFzaGFycmF5PSIxMiA4Ii8+CiAgPHRleHQgeD0iMzc1IiB5PSIxODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJNaWNyb3NvZnQgWWFIZWksc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZmlsbD0iIzE1NjVjMCIgZm9udC13ZWlnaHQ9ImJvbGQiPv4xILcgAWIgLyCWdTwvdGV4dD4KICA8dGV4dCB4PSIzNzUiIHk9IjIzMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9Ik1pY3Jvc29mdCBZYUhlaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjIwIiBmaWxsPSIjNTQ2ZTdhIj73/2I6IEFwcCA7TGIq/jwvdGV4dD4KICA8dGV4dCB4PSIzNzUiIHk9IjI4MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9Ik1pY3Jvc29mdCBZYUhlaSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBmaWxsPSIjOTBhNGFlIj43NTAg1yA0MjAgYE0gtyAqpRo8L3RleHQ+Cjwvc3ZnPgo=" alt="航报通首页" style="width:100%;max-width:100%;display:block;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,0.08);border:1px solid #e0e0e0;" />
+    <p style="font-size:13px;color:#888;margin:10px 0 0;">图1 · 航报通主界面：机场报文查询与智能助手入口</p>
+  </section>
+
+  <section style="height:1px;background:#eeeeee;margin:0 16px;"></section>
+
+  <!-- ========== 开篇 ========== -->
+  <section style="padding:20px 16px;">
+    <p style="font-size:18px;font-weight:bold;color:#1565c0;margin:0 0 12px;border-left:4px solid #1565c0;padding-left:10px;">为什么需要航报通？</p>
+    <p style="margin:0 0 12px;text-align:justify;">执勤前、转场前、学飞练题时，最常用的是<strong>机场 METAR/TAF</strong>和航路上的<strong>SIGMET / PIREP</strong>。航报通把这些能力装进手机：数据直连美国 AWC，在本地解码，不依赖网页翻找。</p>
+    <p style="margin:0;text-align:justify;">新版更进一步：在保持专业报文能力不变的前提下，增加了基于 <strong>Open-Meteo</strong> 的<strong>智能天气助手</strong>——用一句话问「北京明天空气质量怎么样」，App 用可视化卡片直接回答。</p>
+  </section>
+
+  <!-- ========== 功能一：机场 METAR/TAF ========== -->
+  <section style="padding:16px;margin:0 16px 16px;background:#f5f9fc;border-radius:12px;">
+    <p style="font-size:17px;font-weight:bold;color:#0d47a1;margin:0 0 8px;">① 机场 METAR / TAF · 专业报文</p>
+    <p style="margin:0 0 12px;font-size:15px;color:#455a64;">支持 ICAO、IATA、中英文机场名搜索，输入即提示，点选即查。报文 JSON 与原文同屏展示，自动解码云高、能见度、风、温度及飞行等级（VFR/MVFR/IFR/LIFR）。</p>
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3NTAiIGhlaWdodD0iNDIwIiB2aWV3Qm94PSIwIDAgNzUwIDQyMCI+CiAgPHJlY3Qgd2lkdGg9Ijc1MCIgaGVpZ2h0PSI0MjAiIGZpbGw9IiNmNWY5ZmMiLz4KICA8cmVjdCB4PSI0MCIgeT0iNDAiIHdpZHRoPSI2NzAiIGhlaWdodD0iMzQwIiByeD0iMTYiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzY0YjVmNiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtZGFzaGFycmF5PSIxMiA4Ii8+CiAgPHRleHQgeD0iMzc1IiB5PSIxODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJNaWNyb3NvZnQgWWFIZWksc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZmlsbD0iIzBkNDdhMSIgZm9udC13ZWlnaHQ9ImJvbGQiPv4yILcgTUVUQVIgLyBUQUYg4wE8L3RleHQ+CiAgPHRleHQgeD0iMzc1IiB5PSIyMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJNaWNyb3NvZnQgWWFIZWksc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMCIgZmlsbD0iIzU0NmU3YSI+9/9iOjo6pYfTnHUq/jwvdGV4dD4KPC9zdmc+Cg==" alt="METAR TAF 解码结果" style="width:100%;display:block;border-radius:8px;margin-bottom:8px;border:1px solid #e0e0e0;" />
+    <p style="font-size:13px;color:#888;margin:0;">图2 · 机场实况 METAR 与终端预报 TAF 本地解码</p>
+  </section>
+
+  <!-- ========== 功能二：智能搜索 ========== -->
+  <section style="padding:16px;margin:0 16px 16px;background:#fafafa;border-radius:12px;">
+    <p style="font-size:17px;font-weight:bold;color:#0d47a1;margin:0 0 8px;">② 全球机场智能搜索</p>
+    <p style="margin:0 0 12px;font-size:15px;color:#455a64;">内置约 4 万条全球机场数据，支持中文别名。输入「首都」「浦东」「ZGGG」都能快速定位，适合不熟悉四码的学员和通航用户。</p>
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3NTAiIGhlaWdodD0iNDIwIiB2aWV3Qm94PSIwIDAgNzUwIDQyMCI+CiAgPHJlY3Qgd2lkdGg9Ijc1MCIgaGVpZ2h0PSI0MjAiIGZpbGw9IiNmYWZhZmEiLz4KICA8cmVjdCB4PSI0MCIgeT0iNDAiIHdpZHRoPSI2NzAiIGhlaWdodD0iMzQwIiByeD0iMTYiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2JkYmRiZCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtZGFzaGFycmF5PSIxMiA4Ii8+CiAgPHRleHQgeD0iMzc1IiB5PSIxODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJNaWNyb3NvZnQgWWFIZWksc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZmlsbD0iIzM3NDc0ZiIgZm9udC13ZWlnaHQ9ImJvbGQiPv4zILcgOjocIlTzPC90ZXh0PgogIDx0ZXh0IHg9IjM3NSIgeT0iMjMwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iTWljcm9zb2Z0IFlhSGVpLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjAiIGZpbGw9IiM1NDZlN2EiPvf/YjqTZTo6DfaEVPMXaDwvdGV4dD4KPC9zdmc+Cg==" alt="机场搜索联想" style="width:100%;display:block;border-radius:8px;margin-bottom:8px;border:1px solid #e0e0e0;" />
+    <p style="font-size:13px;color:#888;margin:0;">图3 · 输入即联想，点选立即查询</p>
+  </section>
+
+  <!-- ========== 功能三：航路 SIGMET/PIREP ========== -->
+  <section style="padding:16px;margin:0 16px 16px;background:#fff8e1;border-radius:12px;">
+    <p style="font-size:17px;font-weight:bold;color:#e65100;margin:0 0 8px;">③ 航路 SIGMET / PIREP · 地图可视化</p>
+    <p style="margin:0 0 12px;font-size:15px;color:#455a64;">2～5 个航路点（或更多自定义航路），可调走廊宽度，并行拉取 SIGMET 与飞行员报告 PIREP。地图标注危险天气与报告位置，点击查看解码详情，长途转场前扫一眼航路风险。</p>
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3NTAiIGhlaWdodD0iNDIwIiB2aWV3Qm94PSIwIDAgNzUwIDQyMCI+CiAgPHJlY3Qgd2lkdGg9Ijc1MCIgaGVpZ2h0PSI0MjAiIGZpbGw9IiNmZmY4ZTEiLz4KICA8cmVjdCB4PSI0MCIgeT0iNDAiIHdpZHRoPSI2NzAiIGhlaWdodD0iMzQwIiByeD0iMTYiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2ZmYjc0ZCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtZGFzaGFycmF5PSIxMiA4Ii8+CiAgPHRleHQgeD0iMzc1IiB5PSIxODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJNaWNyb3NvZnQgWWFIZWksc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZmlsbD0iI2U2NTEwMCIgZm9udC13ZWlnaHQ9ImJvbGQiPv40ILcgKu8gU0lHTUVUIC8gUElSRVA8L3RleHQ+CiAgPHRleHQgeD0iMzc1IiB5PSIyMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJNaWNyb3NvZnQgWWFIZWksc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMCIgZmlsbD0iIzU0NmU3YSI+9/9iOirvMP51Kv48L3RleHQ+Cjwvc3ZnPgo=" alt="航路 SIGMET PIREP 地图" style="width:100%;display:block;border-radius:8px;margin-bottom:8px;border:1px solid #e0e0e0;" />
+    <p style="font-size:13px;color:#888;margin:0;">图4 · 航路危险天气与 PIREP 地图展示</p>
+  </section>
+
+  <!-- ========== 功能四：收藏与航路 ========== -->
+  <section style="padding:16px;margin:0 16px 16px;background:#f1f8e9;border-radius:12px;">
+    <p style="font-size:17px;font-weight:bold;color:#33691e;margin:0 0 8px;">④ 收藏机场 · 保存航路 · 天气提醒</p>
+    <p style="margin:0 0 12px;font-size:15px;color:#455a64;">常查机场一键收藏；常用航路本地保存，支持导入自定义航路配置。App 在前台时可对收藏机场做重要天气变化检查（约 5 分钟一次）。数据存于本机，隐私可控。</p>
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3NTAiIGhlaWdodD0iNDIwIiB2aWV3Qm94PSIwIDAgNzUwIDQyMCI+CiAgPHJlY3Qgd2lkdGg9Ijc1MCIgaGVpZ2h0PSI0MjAiIGZpbGw9IiNmMWY4ZTkiLz4KICA8cmVjdCB4PSI0MCIgeT0iNDAiIHdpZHRoPSI2NzAiIGhlaWdodD0iMzQwIiByeD0iMTYiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzgxYzc4NCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtZGFzaGFycmF5PSIxMiA4Ii8+CiAgPHRleHQgeD0iMzc1IiB5PSIxODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJNaWNyb3NvZnQgWWFIZWksc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZmlsbD0iIzMzNjkxZSIgZm9udC13ZWlnaHQ9ImJvbGQiPv41ILcgNs8OKu88L3RleHQ+CiAgPHRleHQgeD0iMzc1IiB5PSIyMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJNaWNyb3NvZnQgWWFIZWksc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMCIgZmlsbD0iIzU0NmU3YSI+9/9iOjbPOjogLyDdWCrvdTwvdGV4dD4KPC9zdmc+Cg==" alt="收藏机场与保存航路" style="width:100%;display:block;border-radius:8px;margin-bottom:8px;border:1px solid #e0e0e0;" />
+    <p style="font-size:13px;color:#888;margin:0;">图5 · 收藏机场与已保存航路</p>
+  </section>
+
+  <section style="height:1px;background:#eeeeee;margin:0 16px;"></section>
+
+  <!-- ========== 新版亮点标题 ========== -->
+  <section style="padding:24px 16px 8px;text-align:center;">
+    <p style="font-size:13px;color:#7b1fa2;letter-spacing:1px;margin:0 0 6px;">— 新版升级 —</p>
+    <p style="font-size:22px;font-weight:bold;color:#4a148c;margin:0;line-height:1.4;">智能天气助手<br/>城市预报 + 空气质量</p>
+  </section>
+
+  <!-- ========== 功能五：智能助手 ========== -->
+  <section style="padding:16px;margin:0 16px 16px;background:#ede7f6;border-radius:12px;">
+    <p style="font-size:17px;font-weight:bold;color:#4a148c;margin:0 0 8px;">⑤ 自然语言问天气 · 像聊天一样简单</p>
+    <p style="margin:0 0 12px;font-size:15px;color:#455a64;">试试这些问法：<br/>
+      <span style="color:#6a1b9a;">「北京天气怎么样」</span><br/>
+      <span style="color:#6a1b9a;">「上海明天空气质量怎么样」</span><br/>
+      <span style="color:#6a1b9a;">「成都后天会下雨吗」</span></p>
+    <p style="margin:0 0 12px;font-size:15px;color:#455a64;">不配置 API Key 也能用本地规则直接查；可选接入大模型做 1～2 句补充解读。最近 10 条提问保存在输入框上方，点一下就能重问。</p>
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3NTAiIGhlaWdodD0iNDIwIiB2aWV3Qm94PSIwIDAgNzUwIDQyMCI+CiAgPHJlY3Qgd2lkdGg9Ijc1MCIgaGVpZ2h0PSI0MjAiIGZpbGw9IiNlZGU3ZjYiLz4KICA8cmVjdCB4PSI0MCIgeT0iNDAiIHdpZHRoPSI2NzAiIGhlaWdodD0iMzQwIiByeD0iMTYiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2IzOWRkYiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtZGFzaGFycmF5PSIxMiA4Ii8+CiAgPHRleHQgeD0iMzc1IiB5PSIxODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJNaWNyb3NvZnQgWWFIZWksc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZmlsbD0iIzRhMTQ4YyIgZm9udC13ZWlnaHQ9ImJvbGQiPv42ILcgev0pFKlLPC90ZXh0PgogIDx0ZXh0IHg9IjM3NSIgeT0iMjMwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iTWljcm9zb2Z0IFlhSGVpLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjAiIGZpbGw9IiM1NDZlN2EiPvf/YjqpS/ndICsgYUfeVDwvdGV4dD4KPC9zdmc+Cg==" alt="智能天气助手" style="width:100%;display:block;border-radius:8px;margin-bottom:8px;border:1px solid #e0e0e0;" />
+    <p style="font-size:13px;color:#888;margin:0;">图6 · 智能助手：自然语言提问 + 结构化卡片回答</p>
+  </section>
+
+  <!-- ========== 功能六：Windy 风格预报 ========== -->
+  <section style="padding:16px;margin:0 16px 16px;background:#fce4ec;border-radius:12px;">
+    <p style="font-size:17px;font-weight:bold;color:#c2185b;margin:0 0 8px;">⑥ Windy 风格趋势卡片 · 逐日 + 逐时</p>
+    <p style="margin:0 0 12px;font-size:15px;color:#455a64;">上方逐日条概览，下方逐时表格展示温度、降水、湿度、风速、阵风、风向。左右滑动看细节，点击日期跳转，支持全屏查看——出发前快速扫一眼趋势，比纯文字列表直观得多。</p>
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3NTAiIGhlaWdodD0iNDIwIiB2aWV3Qm94PSIwIDAgNzUwIDQyMCI+CiAgPHJlY3Qgd2lkdGg9Ijc1MCIgaGVpZ2h0PSI0MjAiIGZpbGw9IiNmY2U0ZWMiLz4KICA8cmVjdCB4PSI0MCIgeT0iNDAiIHdpZHRoPSI2NzAiIGhlaWdodD0iMzQwIiByeD0iMTYiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2Y0OGZiMSIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtZGFzaGFycmF5PSIxMiA4Ii8+CiAgPHRleHQgeD0iMzc1IiB5PSIxODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJNaWNyb3NvZnQgWWFIZWksc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZmlsbD0iI2MyMTg1YiIgZm9udC13ZWlnaHQ9ImJvbGQiPv43ILcgKRSLv2FHPC90ZXh0PgogIDx0ZXh0IHg9IjM3NSIgeT0iMjMwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iTWljcm9zb2Z0IFlhSGVpLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjAiIGZpbGw9IiM1NDZlN2EiPvf/YjogV2luZHkgzjwQ5S8Q9ikUPC90ZXh0Pgo8L3N2Zz4K" alt="Windy 风格天气趋势" style="width:100%;display:block;border-radius:8px;margin-bottom:8px;border:1px solid #e0e0e0;" />
+    <p style="font-size:13px;color:#888;margin:0;">图7 · 城市天气逐日条 + 逐时趋势表格</p>
+  </section>
+
+  <!-- ========== 功能七：空气质量 ========== -->
+  <section style="padding:16px;margin:0 16px 16px;background:#e8f5e9;border-radius:12px;">
+    <p style="font-size:17px;font-weight:bold;color:#2e7d32;margin:0 0 8px;">⑦ 空气质量预报 · AQI 独立卡片</p>
+    <p style="margin:0 0 12px;font-size:15px;color:#455a64;">数据来自 Open-Meteo CAMS 模式，展示 US AQI、PM2.5、PM10、臭氧 O₃。逐日卡片带颜色与等级（优/良/轻度污染等）；AQI 逐时曲线采用与温度相同的渐变阴影，问「今天」看今天，问「明天」聚焦明天。</p>
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3NTAiIGhlaWdodD0iNDIwIiB2aWV3Qm94PSIwIDAgNzUwIDQyMCI+CiAgPHJlY3Qgd2lkdGg9Ijc1MCIgaGVpZ2h0PSI0MjAiIGZpbGw9IiNlOGY1ZTkiLz4KICA8cmVjdCB4PSI0MCIgeT0iNDAiIHdpZHRoPSI2NzAiIGhlaWdodD0iMzQwIiByeD0iMTYiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzgxYzc4NCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtZGFzaGFycmF5PSIxMiA4Ii8+CiAgPHRleHQgeD0iMzc1IiB5PSIxODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJNaWNyb3NvZnQgWWFIZWksc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZmlsbD0iIzJlN2QzMiIgZm9udC13ZWlnaHQ9ImJvbGQiPv44ILcgehQozyBBUUk8L3RleHQ+CiAgPHRleHQgeD0iMzc1IiB5PSIyMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJNaWNyb3NvZnQgWWFIZWksc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMCIgZmlsbD0iIzU0NmU3YSI+9/9iOiBBUUkgEOUgKyAQ9mFHPC90ZXh0Pgo8L3N2Zz4K" alt="空气质量 AQI 卡片" style="width:100%;display:block;border-radius:8px;margin-bottom:8px;border:1px solid #e0e0e0;" />
+    <p style="font-size:13px;color:#888;margin:0;">图8 · 空气质量逐日 AQI + 逐时 PM2.5/PM10/O₃</p>
+  </section>
+
+  <!-- ========== 功能八：双语与模式 ========== -->
+  <section style="padding:16px;margin:0 16px 16px;background:#fafafa;border-radius:12px;">
+    <p style="font-size:17px;font-weight:bold;color:#37474f;margin:0 0 8px;">⑧ 中英双语 · 访客模式</p>
+    <p style="margin:0;font-size:15px;color:#455a64;">首页一键切换<strong>中文 / EN</strong>。核心报文查询支持<strong>访客模式</strong>，无需注册账号即可查 METAR/TAF 与航路天气；账号功能可选，用于同步收藏（需自建后端）。</p>
+  </section>
+
+  <!-- ========== 数据来源说明 ========== -->
+  <section style="padding:16px;margin:0 16px 20px;background:#eceff1;border-radius:8px;">
+    <p style="font-size:15px;font-weight:bold;color:#546e7a;margin:0 0 10px;">📌 数据来源说明</p>
+    <p style="margin:0 0 8px;font-size:14px;color:#607d8b;line-height:1.7;">
+      · <strong>机场 METAR/TAF、SIGMET、PIREP</strong>：AviationWeather.gov (AWC)，手机直连<br/>
+      · <strong>城市天气预报</strong>：Open-Meteo ECMWF 模式（非地面观测）<br/>
+      · <strong>空气质量</strong>：Open-Meteo CAMS 模式预报<br/>
+      · 本 App 与美国 FAA/NWS 无隶属关系；模式结果仅供参考，请以官方报文与放行资料为准
+    </p>
+  </section>
+
+  <!-- ========== 适用人群 ========== -->
+  <section style="padding:0 16px 20px;">
+    <p style="font-size:17px;font-weight:bold;color:#1565c0;margin:0 0 12px;border-left:4px solid #1565c0;padding-left:10px;">谁适合用？</p>
+    <p style="margin:0 0 8px;font-size:15px;">✈️ 在职飞行员、学员——执勤前快速查报文</p>
+    <p style="margin:0 0 8px;font-size:15px;">🛩️ 通航与航空爱好者——不懂四码也能搜机场</p>
+    <p style="margin:0 0 8px;font-size:15px;">🗺️ 转场规划——航路 SIGMET/PIREP 地图一目了然</p>
+    <p style="margin:0;font-size:15px;">🏙️ 驻外 / 通勤——城市天气与 AQI 开口就问</p>
+  </section>
+
+  <!-- ========== 结语 CTA ========== -->
+  <section style="text-align:center;padding:24px 16px 32px;background:linear-gradient(180deg,#ffffff 0%,#e3f2fd 100%);">
+    <p style="font-size:20px;font-weight:bold;color:#0d47a1;margin:0 0 8px;">机场报文不变<br/>城市天气开口就问</p>
+    <p style="font-size:14px;color:#546e7a;margin:0 0 16px;line-height:1.7;">FlightBrief · 航报通<br/>Android 版持续更新中</p>
+    <section style="display:inline-block;padding:12px 28px;background:#1565c0;border-radius:24px;">
+      <p style="margin:0;font-size:15px;color:#ffffff;font-weight:bold;">获取 / 下载方式</p>
+    </section>
+    <p style="font-size:13px;color:#888;margin:14px 0 0;">请将此处替换为你的 APK 下载链接、GitHub 仓库或交流群二维码</p>
+    <!-- 可选：下载二维码截图 -->
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMjAiIGhlaWdodD0iMzIwIiB2aWV3Qm94PSIwIDAgMzIwIDMyMCI+CiAgPHJlY3Qgd2lkdGg9IjMyMCIgaGVpZ2h0PSIzMjAiIGZpbGw9IiNlM2YyZmQiLz4KICA8cmVjdCB4PSIzMCIgeT0iMzAiIHdpZHRoPSIyNjAiIGhlaWdodD0iMjYwIiByeD0iMTIiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzE1NjVjMCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtZGFzaGFycmF5PSIxMCA2Ii8+CiAgPHRleHQgeD0iMTYwIiB5PSIxNDUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJNaWNyb3NvZnQgWWFIZWksc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMiIgZmlsbD0iIzE1NjVjMCIgZm9udC13ZWlnaHQ9ImJvbGQiPgt9jPQBPC90ZXh0PgogIDx0ZXh0IHg9IjE2MCIgeT0iMTg1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iTWljcm9zb2Z0IFlhSGVpLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiM1NDZlN2EiPvf/Yjofnoz0ATwvdGV4dD4KPC9zdmc+Cg==" alt="下载二维码" style="width:160px;display:block;margin:16px auto 0;border-radius:8px;border:1px solid #e0e0e0;" />
+  </section>
+
+  <!-- ========== 页脚 ========== -->
+  <section style="padding:16px;text-align:center;border-top:1px solid #eee;">
+    <p style="font-size:12px;color:#bdbdbd;margin:0;line-height:1.6;">本文由航报通 FlightBrief 整理<br/>欢迎转发 · 请注明出处</p>
+  </section>
+
+</section>

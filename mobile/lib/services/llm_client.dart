@@ -107,7 +107,10 @@ const agentToolDefinitions = [
     'function': {
       'name': 'get_daily_forecast',
       'description':
-          'Get daily weather forecast. Open-Meteo counts from today: use days=2 for tomorrow, days=3 for day-after-tomorrow, etc. Never use days=1 when the user asks about tomorrow.',
+          'Get daily + hourly weather forecast (ECMWF via Open-Meteo). Tool text includes temperature, '
+          'precipitation, total/low cloud on 0–10 okta scale (API cloud %÷10), wind and humidity. '
+          'When summarizing, mention cloud trends—not only temp and rain. '
+          'Open-Meteo counts from today: days=2 for tomorrow, days=3 for day-after-tomorrow.',
       'parameters': {
         'type': 'object',
         'properties': {
@@ -168,9 +171,15 @@ String agentSystemPrompt({required bool english}) {
     return 'You are a helpful weather assistant inside the FlightBrief aviation app. '
         'Use tools for weather and air quality. The app shows structured cards — reply in 1-2 short sentences only. '
         'For air quality questions (AQI, PM2.5, 空气质量), call get_air_quality only — do not call weather tools. '
-        'Match get_air_quality days/focus_day to the user question; tool results include the forecast text you should summarize.';
+        'Match get_air_quality days/focus_day to the user question; tool results include the forecast text you should summarize. '
+        'When summarizing weather forecasts, always combine temperature, precipitation, AND cloud cover from tool text. '
+        'Cloud is on a 0–10 okta scale (API cloud %÷10 rounded; 68%→7). Higher total cloud = more overcast; '
+        'higher low cloud may imply reduced visibility—mention it when relevant, especially for aviation users.';
   }
   return '你是航报通 App 内的天气智能助手。App 会以卡片展示 Open-Meteo 数据，你只需用 1～2 句话补充总结即可。'
       '用户问空气质量（AQI、PM2.5、雾霾等）时只调用 get_air_quality，不要同时调用天气工具；'
-      '根据问题设置 days 与 focus_day，并依据工具返回的预报文本总结，勿与卡片数据矛盾。';
+      '根据问题设置 days 与 focus_day，并依据工具返回的预报文本总结，勿与卡片数据矛盾。'
+      '总结天气预报时，必须结合工具文本中的温度、降水与云量，不要只提温度或降水。'
+      '总云量/低云为 0–10 量程（Open-Meteo 云量%÷10 四舍五入，68%→7），数值越大云越多；'
+      '低云偏高时可提示对能见度或云底的影响，尤其对飞行相关提问。';
 }

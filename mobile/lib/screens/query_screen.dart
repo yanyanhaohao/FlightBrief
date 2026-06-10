@@ -19,7 +19,10 @@ import '../services/route_point_resolver.dart';
 import '../widgets/airport_autocomplete_field.dart';
 import '../widgets/route_point_search_field.dart';
 import 'import_route_config_screen.dart';
+import '../services/agent_settings_store.dart';
+import '../services/app_local_store.dart';
 import 'agent_chat_screen.dart';
+import '../widgets/agent_intro_dialog.dart';
 import 'favorites_screen.dart';
 import 'saved_routes_screen.dart';
 import 'sigmet_result_screen.dart';
@@ -362,6 +365,12 @@ class _QueryScreenState extends State<QueryScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _openAgentChat() async {
+    final settings = await AgentSettingsStore.instance.load();
+    final dismissed = await AppLocalStore.instance.loadAgentIntroPromptDismissed();
+    if (!settings.hasApiKey && !dismissed && mounted) {
+      await showAgentIntroDialog(context);
+    }
+    if (!mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const AgentChatScreen()),
     );

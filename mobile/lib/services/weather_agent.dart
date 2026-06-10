@@ -6,6 +6,7 @@ import '../models/agent_tool_result.dart';
 import '../models/open_meteo_models.dart';
 import 'agent_settings_store.dart';
 import 'llm_client.dart';
+import 'local_weather_query_parser.dart';
 import 'open_meteo_client.dart';
 
 class WeatherAgentRunResult {
@@ -214,6 +215,13 @@ class WeatherAgent {
       return OpenMeteoClient.formatAirQuality(item.airQuality!, english: false);
     }
     if (item.dailyForecast != null) {
+      if (item.hourlyForecast != null && item.hourlyForecast!.points.isNotEmpty) {
+        return OpenMeteoClient.formatWeatherForecastText(
+          daily: item.dailyForecast!,
+          hourly: item.hourlyForecast,
+          english: false,
+        );
+      }
       return OpenMeteoClient.formatDaily(item.dailyForecast!, english: false);
     }
     return item.text;
@@ -248,12 +256,16 @@ class WeatherAgent {
         } catch (_) {
           hourly = null;
         }
-        final text = OpenMeteoClient.formatDaily(forecast, english: english);
+        final text = OpenMeteoClient.formatWeatherForecastText(
+          daily: forecast,
+          hourly: hourly,
+          english: english,
+        );
         return ToolObservation(text: text, dailyForecast: forecast, hourlyForecast: hourly);
       case 'get_air_quality':
         final city = args['city']?.toString().trim() ?? '';
         if (city.isEmpty) throw StateError('Missing city');
-        final fromText = _extractAirQualityDays(userText);
+        final fromText = LocalWeatherQueryParser.extractAirQualityDays(userText);
         final fromArgs = (args['days'] as num?)?.round() ?? fromText;
         final days = _resolveAirQualityDays(fromText > fromArgs ? fromText : fromArgs);
         final focusDay = _resolveAirQualityFocusDay(
@@ -287,132 +299,9 @@ class WeatherAgent {
   }
 
   _LocalIntent? _parseLocalIntent(String userText, {required bool english}) {
-    final text = userText.trim();
-    if (text.isEmpty) return null;
-
-    final lower = text.toLowerCase();
-    if (lower.contains('time') && (lower.contains('now') || text.contains('几点') || text.contains('时间'))) {
-      return _LocalIntent('get_current_time', {});
-    }
-
-    final wantsAirQuality = text.contains('空气质量') ||
-        text.contains('雾霾') ||
-        text.contains('PM2.5') ||
-        text.contains('pm2.5') ||
-        text.contains('AQI') ||
-        text.contains('aqi') ||
-        lower.contains('air quality') ||
-        lower.contains('pollution');
-
-    final wantsForecast = !wantsAirQuality &&
-        (text.contains('明天') ||
-            text.contains('后天') ||
-            text.contains('未来') ||
-            text.contains('周末') ||
-            lower.contains('forecast') ||
-            lower.contains('tomorrow') ||
-            lower.contains('next '));
-
-    final city = _extractCity(text, stripAirQualityTerms: wantsAirQuality);
-    if (city == null || city.length < 2) return null;
-
-    if (wantsAirQuality) {
-      final days = _extractAirQualityDays(text);
-      final focusDay = _extractAirQualityFocusDay(text);
-      return _LocalIntent('get_air_quality', {
-        'city': city,
-        'days': days,
-        'focus_day': focusDay,
-      });
-    }
-    if (wantsForecast) {
-      return _LocalIntent('get_daily_forecast', {'city': city, 'days': _extractDays(text)});
-    }
-    return _LocalIntent('get_current_weather', {'city': city});
-  }
-
-  String? _extractCity(String text, {bool stripAirQualityTerms = false}) {
-    var s = text;
-    const noise = [
-      '请',
-      '帮我',
-      '查询',
-      '看看',
-      '告诉我',
-      '今天',
-      '现在',
-      '当前',
-      '明天',
-      '后天',
-      '未来',
-      '周末',
-      '天气',
-      '怎么样',
-      '如何',
-      '多少度',
-      '温度',
-      '下雨',
-      '下雪',
-      '风大',
-      '湿度',
-      '预报',
-      '？',
-      '?',
-      '。',
-      '，',
-      ',',
-      '!',
-      '！',
-      'how',
-      'is',
-      'the',
-      'weather',
-      'in',
-      'what',
-      'about',
-      'forecast',
-      'for',
-      'today',
-      'now',
-      'current',
-    ];
-    const airNoise = [
-      '空气质量',
-      '雾霾',
-      'pm2.5',
-      'pm10',
-      'aqi',
-      '污染',
-      'air',
-      'quality',
-      'pollution',
-    ];
-    for (final word in noise) {
-      s = s.replaceAll(word, ' ');
-    }
-    s = s.replaceAll(RegExp(r'\d+\s*天'), ' ');
-    if (stripAirQualityTerms) {
-      for (final word in airNoise) {
-        s = s.replaceAll(RegExp(word, caseSensitive: false), ' ');
-      }
-    }
-    s = s.replaceAll(RegExp(r'\s+'), ' ').trim();
-    if (s.length >= 2) return s;
-
-    final m = RegExp(r'[\u4e00-\u9fffA-Za-z]{2,}').firstMatch(text);
-    return m?.group(0);
-  }
-
-  int _extractDays(String text) {
-    final m = RegExp(r'(\d+)\s*天').firstMatch(text);
-    if (m != null) {
-      return int.parse(m.group(1)!).clamp(1, 7);
-    }
-    final lower = text.toLowerCase();
-    if (text.contains('明后天')) return 3;
-    if (text.contains('后天') || lower.contains('day after tomorrow')) return 3;
-    if (text.contains('明天') || lower.contains('tomorrow')) return 2;
-    return 3;
+    final parsed = LocalWeatherQueryParser.parse(userText, english: english);
+    if (parsed == null) return null;
+    return _LocalIntent(parsed.toolName, parsed.args);
   }
 
   /// Open-Meteo 的 forecast_days 从「今天」起算；days=1 只有今天。
@@ -425,32 +314,13 @@ class WeatherAgent {
 
   int _resolveAirQualityDays(int requested) => requested.clamp(1, 7);
 
-  int _extractAirQualityDays(String text) {
-    final m = RegExp(r'(\d+)\s*天').firstMatch(text);
-    if (m != null) {
-      return int.parse(m.group(1)!).clamp(1, 7);
-    }
-    final lower = text.toLowerCase();
-    if (text.contains('明后天')) return 3;
-    if (text.contains('后天') || lower.contains('day after tomorrow')) return 3;
-    if (text.contains('明天') || lower.contains('tomorrow')) return 2;
-    return 1;
-  }
-
-  int _extractAirQualityFocusDay(String text) {
-    final lower = text.toLowerCase();
-    if (text.contains('后天') && !text.contains('明后天')) return 2;
-    if (text.contains('明天') || lower.contains('tomorrow')) return 1;
-    return 0;
-  }
-
   int _resolveAirQualityFocusDay({
     required int days,
     required int? requested,
     required String userText,
   }) {
     if (requested != null) return requested.clamp(0, days - 1);
-    final fromText = _extractAirQualityFocusDay(userText);
+    final fromText = LocalWeatherQueryParser.extractAirQualityFocusDay(userText);
     return fromText.clamp(0, days - 1);
   }
 

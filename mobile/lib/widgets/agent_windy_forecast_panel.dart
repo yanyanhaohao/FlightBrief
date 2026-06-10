@@ -37,6 +37,8 @@ class WindyForecastPanel extends StatefulWidget {
   static const rowWindH = 24.0;
   static const rowGustH = 28.0;
   static const rowDirH = 26.0;
+  static const rowCloudH = 38.0;
+  static const rowLowCloudH = 24.0;
 
   static double hourColWidth(bool expanded) => expanded ? 44.0 : 38.0;
 
@@ -49,7 +51,12 @@ class WindyForecastPanel extends StatefulWidget {
       rowHumidityH +
       rowWindH +
       rowGustH +
-      rowDirH;
+      rowDirH +
+      rowCloudH +
+      rowLowCloudH;
+
+  static double cloudRowTop() =>
+      rowDateH + rowHourH + rowIconH + rowTempH + rowRainH + rowHumidityH + rowWindH + rowGustH + rowDirH;
 
   static double panelHeight(bool expanded) =>
       44 + dayStripHeight + precipBarHeight + 6 + gridHeight() + (expanded ? 8 : 28);
@@ -463,6 +470,8 @@ class _LeftLabels extends StatelessWidget {
           _label(l.agentWindyRowWind, WindyForecastLayout.rowWindH),
           _label(l.agentWindyRowGust, WindyForecastLayout.rowGustH),
           _label(l.agentWindyRowDir, WindyForecastLayout.rowDirH, icon: Icons.air),
+          _label(l.agentWindyRowCloud, WindyForecastLayout.rowCloudH),
+          _label(l.agentWindyRowLowCloud, WindyForecastLayout.rowLowCloudH),
         ],
       ),
     );
@@ -491,6 +500,8 @@ class _HourlyGridBody extends StatelessWidget {
     final theme = Theme.of(context);
     final gridW = points.length * colWidth;
     final tempTop = WindyForecastLayout.rowDateH + WindyForecastLayout.rowHourH + WindyForecastLayout.rowIconH;
+    final cloudTop = WindyForecastLayout.cloudRowTop();
+    final cloudValues = points.map((p) => (p.cloudCoverOkta ?? 0).toDouble()).toList();
 
     return SizedBox(
       width: gridW,
@@ -508,6 +519,19 @@ class _HourlyGridBody extends StatelessWidget {
                 temps: points.map((p) => p.temperatureC).toList(),
                 colWidth: colWidth,
                 height: WindyForecastLayout.rowTempH,
+              ),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            top: cloudTop,
+            width: gridW,
+            height: WindyForecastLayout.rowCloudH,
+            child: CustomPaint(
+              painter: _HourlyCloudBandPainter(
+                values: cloudValues,
+                colWidth: colWidth,
+                height: WindyForecastLayout.rowCloudH,
               ),
             ),
           ),
@@ -677,6 +701,33 @@ class _HourColumn extends StatelessWidget {
                 child: _WindArrow(degrees: point.windDirectionDeg),
               ),
             ),
+            SizedBox(
+              height: WindyForecastLayout.rowCloudH,
+              child: Center(
+                child: Text(
+                  point.cloudCoverOkta?.toString() ?? '–',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: point.cloudCoverOkta != null
+                        ? Colors.blueGrey.shade700
+                        : theme.colorScheme.outline,
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(
+              height: WindyForecastLayout.rowLowCloudH,
+              child: Center(
+                child: Text(
+                  point.cloudCoverLowOkta?.toString() ?? '–',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontSize: 10,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -804,6 +855,55 @@ class _HourlyTempBandPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _HourlyTempBandPainter oldDelegate) =>
       oldDelegate.temps != temps || oldDelegate.colWidth != colWidth;
+}
+
+class _HourlyCloudBandPainter extends CustomPainter {
+  _HourlyCloudBandPainter({
+    required this.values,
+    required this.colWidth,
+    required this.height,
+  });
+
+  final List<double> values;
+  final double colWidth;
+  final double height;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (values.isEmpty) return;
+
+    final minV = values.reduce(math.min);
+    final maxV = values.reduce(math.max);
+    final span = (maxV - minV).abs().clamp(1.0, 100.0);
+
+    double yFor(int i) {
+      final norm = (values[i] - minV) / span;
+      return height - norm * (height - 4) - 2;
+    }
+
+    final path = Path()..moveTo(0, height);
+    for (var i = 0; i < values.length; i++) {
+      final x = i * colWidth + colWidth / 2;
+      path.lineTo(x, yFor(i));
+    }
+    path.lineTo(size.width, height);
+    path.close();
+
+    final paint = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Color(0xFF90A4AE),
+          Color(0xFFECEFF1),
+        ],
+      ).createShader(Rect.fromLTWH(0, 0, size.width, height));
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _HourlyCloudBandPainter oldDelegate) =>
+      oldDelegate.values != values || oldDelegate.colWidth != colWidth;
 }
 
 class WindyForecastFormat {

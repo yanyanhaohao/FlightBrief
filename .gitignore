@@ -13,6 +13,7 @@ mobile/.flutter-plugins-dependencies
 
 *.apk
 taf-metar-mobile-release.apk
+taf-metar-mobile-release-public.apk
 taf-metar-mobile-release.apk.*
 *.apk.*
 backend/.env

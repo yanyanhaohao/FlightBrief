@@ -174,6 +174,8 @@ class HourlyForecastPoint {
     this.precipitationMm = 0,
     this.windGustKmh = 0,
     this.windDirectionDeg,
+    this.cloudCoverPct,
+    this.cloudCoverLowPct,
   });
 
   final DateTime time;
@@ -185,6 +187,13 @@ class HourlyForecastPoint {
   final double precipitationMm;
   final double windGustKmh;
   final int? windDirectionDeg;
+  final int? cloudCoverPct;
+  final int? cloudCoverLowPct;
+
+  /// 云量显示：API 百分比 ÷ 10 四舍五入（68% → 7）。
+  int? get cloudCoverOkta => cloudCoverPct == null ? null : (cloudCoverPct! / 10).round();
+
+  int? get cloudCoverLowOkta => cloudCoverLowPct == null ? null : (cloudCoverLowPct! / 10).round();
 
   double get windSpeedMs => windSpeedKmh / 3.6;
 

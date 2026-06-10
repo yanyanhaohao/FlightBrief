@@ -178,6 +178,8 @@ class OpenMeteoClient {
           'precipitation',
           'precipitation_probability',
           'weather_code',
+          'cloud_cover',
+          'cloud_cover_low',
         ].join(','),
         'forecast_days': '$safeDays',
         'timezone': loc.timezone,
@@ -201,6 +203,8 @@ class OpenMeteoClient {
     final precip = (hourly['precipitation'] as List<dynamic>? ?? []).cast<num>();
     final precipProb = (hourly['precipitation_probability'] as List<dynamic>? ?? []).cast<num>();
     final codes = (hourly['weather_code'] as List<dynamic>? ?? []).cast<num>();
+    final cloudCover = hourly['cloud_cover'] as List<dynamic>? ?? [];
+    final cloudCoverLow = hourly['cloud_cover_low'] as List<dynamic>? ?? [];
 
     final points = <HourlyForecastPoint>[];
     for (var i = 0; i < times.length; i++) {
@@ -215,6 +219,8 @@ class OpenMeteoClient {
           precipitationMm: i < precip.length ? precip[i].toDouble() : 0,
           windGustKmh: i < windGust.length ? windGust[i].toDouble() : 0,
           windDirectionDeg: i < windDir.length ? windDir[i].round() : null,
+          cloudCoverPct: _optionalPct(cloudCover, i),
+          cloudCoverLowPct: _optionalPct(cloudCoverLow, i),
         ),
       );
     }
@@ -226,6 +232,11 @@ class OpenMeteoClient {
   }
 
   /// 预报展示起点：若当前恰为整点则用该整点，否则用下一个整点（按地点时区）。
+  static int? _optionalPct(List<dynamic> values, int index) {
+    if (index >= values.length || values[index] == null) return null;
+    return (values[index] as num).round().clamp(0, 100);
+  }
+
   static DateTime nextForecastHourLocal(int utcOffsetSeconds) {
     final now = DateTime.now().toUtc().add(Duration(seconds: utcOffsetSeconds));
     final onHour = now.minute == 0 && now.second == 0 && now.millisecond == 0 && now.microsecond == 0;
@@ -460,18 +471,28 @@ class OpenMeteoClient {
     }
 
     if (fc.points.isNotEmpty) {
-      final focusDay = fc.days[fc.focusDayIndex.clamp(0, fc.days.length - 1)];
-      final dayPoints = fc.points.where((p) =>
-          p.time.year == focusDay.date.year &&
-          p.time.month == focusDay.date.month &&
-          p.time.day == focusDay.date.day);
-      final hourlyAqi = dayPoints.map((p) => p.usAqi).whereType<int>().toList();
-      if (hourlyAqi.isNotEmpty) {
-        final minA = hourlyAqi.reduce((a, b) => a < b ? a : b);
-        final maxA = hourlyAqi.reduce((a, b) => a > b ? a : b);
+      lines.add(english ? 'Hourly air quality (CAMS model):' : '逐时空气质量（CAMS 模式）：');
+      DateTime? currentDay;
+      for (final p in fc.points) {
+        final day = DateTime(p.time.year, p.time.month, p.time.day);
+        if (currentDay == null ||
+            day.year != currentDay.year ||
+            day.month != currentDay.month ||
+            day.day != currentDay.day) {
+          currentDay = day;
+          final dayLabel = english
+              ? '${day.month}/${day.day}'
+              : '${day.month}月${day.day}日';
+          lines.add(dayLabel);
+        }
+        final hour = p.time.hour.toString().padLeft(2, '0');
+        final aqi = p.usAqi?.toString() ?? '–';
+        final pm25 = p.pm25 != null ? p.pm25!.toStringAsFixed(1) : '–';
+        final pm10 = p.pm10 != null ? p.pm10!.toStringAsFixed(1) : '–';
+        final o3 = p.ozone != null ? p.ozone!.toStringAsFixed(1) : '–';
         lines.add(english
-            ? 'Hourly AQI on focus day: $minA–$maxA'
-            : '关注日逐时 AQI 范围：$minA–$maxA');
+            ? '  $hour:00  AQI $aqi  PM2.5 $pm25  PM10 $pm10  O₃ $o3 μg/m³'
+            : '  $hour:00  AQI $aqi  PM2.5 $pm25  PM10 $pm10  O₃ $o3 μg/m³');
       }
     }
 
@@ -538,6 +559,132 @@ class OpenMeteoClient {
             : '$label：$desc，${day.tempMinC.toStringAsFixed(0)}–${day.tempMaxC.toStringAsFixed(0)}°C$probPart',
       );
     }
+    return buf.toString().trim();
+  }
+
+  /// Text bundle for LLM tool results: daily summary + cloud summary + hourly detail.
+  static String formatWeatherForecastText({
+    required DailyForecastSnapshot daily,
+    HourlyForecastSnapshot? hourly,
+    bool english = false,
+  }) {
+    final parts = [formatDaily(daily, english: english)];
+    if (hourly != null && hourly.points.isNotEmpty) {
+      final cloudSummary = formatCloudSummary(hourly, english: english);
+      if (cloudSummary.isNotEmpty) parts.add(cloudSummary);
+      parts.add(formatHourly(hourly, english: english));
+    }
+    return parts.join('\n\n');
+  }
+
+  /// Per-day cloud okta range for LLM (0–10 = API % ÷ 10 rounded).
+  static String formatCloudSummary(HourlyForecastSnapshot hourly, {bool english = false}) {
+    if (hourly.points.isEmpty) return '';
+
+    final grouped = <DateTime, List<HourlyForecastPoint>>{};
+    for (final p in hourly.points) {
+      final key = DateTime(p.time.year, p.time.month, p.time.day);
+      grouped.putIfAbsent(key, () => []).add(p);
+    }
+
+    final buf = StringBuffer();
+    buf.writeln(
+      english
+          ? 'Cloud summary (0–10 okta = API cloud % ÷ 10 rounded; 68%→7, higher=more cloud):'
+          : '云量摘要（0–10 量程 = API 云量%÷10 四舍五入，68%→7，数值越大云越多）：',
+    );
+
+    final keys = grouped.keys.toList()..sort();
+    for (final day in keys) {
+      final pts = grouped[day]!;
+      final clouds = pts.map((p) => p.cloudCoverOkta).whereType<int>().toList();
+      final lows = pts.map((p) => p.cloudCoverLowOkta).whereType<int>().toList();
+      final dayLabel = english
+          ? '${day.month}/${day.day}'
+          : '${day.month}月${day.day}日';
+
+      if (clouds.isEmpty && lows.isEmpty) {
+        buf.writeln(english ? '$dayLabel: no cloud data' : '$dayLabel：暂无云量数据');
+        continue;
+      }
+
+      String range(List<int> values) {
+        if (values.isEmpty) return '–';
+        final minV = values.reduce((a, b) => a < b ? a : b);
+        final maxV = values.reduce((a, b) => a > b ? a : b);
+        return minV == maxV ? '$minV' : '$minV–$maxV';
+      }
+
+      buf.writeln(
+        english
+            ? '$dayLabel  total cloud okta ${range(clouds)}  low cloud okta ${range(lows)}'
+            : '$dayLabel  总云量${range(clouds)}  低云${range(lows)}',
+      );
+    }
+
+    return buf.toString().trim();
+  }
+
+  static String formatHourly(HourlyForecastSnapshot hourly, {bool english = false}) {
+    if (hourly.points.isEmpty) {
+      return english ? 'No hourly forecast data.' : '暂无逐时预报数据。';
+    }
+
+    final buf = StringBuffer();
+    buf.writeln(
+      english
+          ? '${hourly.location.label} — hourly forecast (ECMWF model):'
+          : '${hourly.location.label} — 逐时预报（ECMWF 模式）：',
+    );
+    buf.writeln(
+      english
+          ? 'Cloud fields use 0–10 okta (API %÷10 rounded). Always weigh cloud with temp and rain.'
+          : '总云量/低云为 0–10 量程（非百分比）。解读时请与温度、降水一并考虑。',
+    );
+
+    DateTime? currentDay;
+    for (final p in hourly.points) {
+      final day = DateTime(p.time.year, p.time.month, p.time.day);
+      if (currentDay == null ||
+          day.year != currentDay.year ||
+          day.month != currentDay.month ||
+          day.day != currentDay.day) {
+        currentDay = day;
+        final dayLabel = english
+            ? '${day.month}/${day.day}'
+            : '${day.month}月${day.day}日';
+        buf.writeln(dayLabel);
+      }
+
+      final hour = p.time.hour.toString().padLeft(2, '0');
+      final desc = weatherCodeLabel(p.weatherCode, english: english);
+      final temp = p.temperatureC.toStringAsFixed(0);
+      final humidity = p.humidityPct;
+      final wind = p.windSpeedMs.toStringAsFixed(0);
+      final gust = p.windGustMs.toStringAsFixed(0);
+      final rain = p.precipitationMm;
+      final rainText = rain >= 0.05 ? rain.toStringAsFixed(1) : '0';
+      final cloud = p.cloudCoverOkta?.toString() ?? '–';
+      final lowCloud = p.cloudCoverLowOkta?.toString() ?? '–';
+      final dir = p.windDirectionDeg;
+
+      if (english) {
+        final dirPart = dir != null ? ', wind dir ${dir}°' : '';
+        buf.writeln(
+          '  $hour:00  $desc  ${temp}°C  RH $humidity%  '
+          'wind ${wind}m/s  gust ${gust}m/s$dirPart  rain ${rainText}mm  '
+          'cloud $cloud  low cloud $lowCloud',
+        );
+      } else {
+        final dirPart = dir != null ? '，风向${dir}°' : '';
+        buf.writeln(
+          '  $hour:00  $desc  ${temp}°C  湿度$humidity%  '
+          '风${wind}m/s  阵风${gust}m/s$dirPart  雨${rainText}mm  '
+          '总云量$cloud  低云$lowCloud',
+        );
+      }
+    }
+
     return buf.toString().trim();
   }
 }

@@ -33,6 +33,16 @@ class AppStrings {
 
   String get agentTitle => isEn ? 'Weather assistant' : '智能助手';
   String get agentOpen => isEn ? 'Weather assistant' : '智能助手';
+  String get agentIntroTitle => isEn ? 'Weather assistant' : '智能天气助手';
+  String get agentIntroBody => isEn
+      ? 'For full AI summaries, add your DeepSeek API Key in assistant settings.\n'
+          'No key yet? Contact the author for a trial key.\n\n'
+          'You can still use basic weather and air-quality queries without a key — forecast cards will work.'
+      : '若需完整智能解读服务，请在助手设置中填写 DeepSeek API Key。\n'
+          '若暂无 Key，可联系作者获取试用 Key。\n\n'
+          '不填写也可使用基础天气与空气质量查询，数据卡片正常展示。';
+  String get agentIntroDontShowAgain => isEn ? "Don't show again" : '不再提示';
+  String get agentIntroClose => isEn ? 'Got it' : '知道了';
   String get agentSettings => isEn ? 'Assistant settings' : '助手设置';
   String get agentConfigure => isEn ? 'Configure' : '去配置';
   String get agentNoKeyBanner => isEn
@@ -89,6 +99,8 @@ class AppStrings {
   String get agentWindyRowWind => isEn ? 'Wind m/s' : '风 m/s';
   String get agentWindyRowGust => isEn ? 'Gust m/s' : '阵风 m/s';
   String get agentWindyRowDir => isEn ? 'Dir' : '风向';
+  String get agentWindyRowCloud => isEn ? 'Cloud' : '总云量';
+  String get agentWindyRowLowCloud => isEn ? 'Low cloud' : '低云';
   String get agentWindyRowAqi => isEn ? 'AQI' : 'AQI';
   String get agentWindyRowPm25 => isEn ? 'PM2.5' : 'PM2.5';
   String get agentWindyRowPm10 => isEn ? 'PM10' : 'PM10';

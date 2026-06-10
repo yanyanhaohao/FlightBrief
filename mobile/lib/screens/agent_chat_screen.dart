@@ -5,6 +5,7 @@ import '../models/agent_message.dart';
 import '../services/agent_recent_questions_store.dart';
 import '../services/agent_settings_store.dart';
 import '../services/weather_agent.dart';
+import '../widgets/agent_query_input_field.dart';
 import '../widgets/agent_result_cards.dart';
 import 'agent_settings_screen.dart';
 
@@ -205,63 +206,22 @@ class _AgentChatScreenState extends State<AgentChatScreen> {
             top: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  if (_recentQuestions.isNotEmpty) ...[
-                    Text(
-                      l.agentRecentQuestions,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                  Expanded(
+                    child: AgentQueryInputField(
+                      controller: _input,
+                      recentQuestions: _recentQuestions,
+                      enabled: !_busy,
+                      hintText: l.agentInputHint,
+                      onSubmitted: () => _send(),
                     ),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: _recentQuestions
-                          .map(
-                            (q) => ActionChip(
-                              label: ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  maxWidth: MediaQuery.sizeOf(context).width * 0.72,
-                                ),
-                                child: Text(
-                                  q,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              onPressed: _busy ? null : () => _send(q),
-                            ),
-                          )
-                          .toList(),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _input,
-                          enabled: !_busy,
-                          minLines: 1,
-                          maxLines: 4,
-                          textInputAction: TextInputAction.send,
-                          onSubmitted: (_) => _send(),
-                          decoration: InputDecoration(
-                            hintText: l.agentInputHint,
-                            border: const OutlineInputBorder(),
-                            isDense: true,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      FilledButton(
-                        onPressed: _busy ? null : () => _send(),
-                        child: Icon(Icons.send, size: 20, color: theme.colorScheme.onPrimary),
-                      ),
-                    ],
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton(
+                    onPressed: _busy ? null : () => _send(),
+                    child: Icon(Icons.send, size: 20, color: theme.colorScheme.onPrimary),
                   ),
                 ],
               ),

@@ -140,6 +140,26 @@ class AppLocalStore {
     await (await _file(_settingsFile)).writeAsString(jsonEncode(j));
   }
 
+  Future<bool> loadAgentIntroPromptDismissed() async {
+    try {
+      final text = await (await _file(_settingsFile)).readAsString();
+      final j = Map<String, dynamic>.from(jsonDecode(text) as Map);
+      return j['agentIntroPromptDismissed'] as bool? ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> setAgentIntroPromptDismissed(bool dismissed) async {
+    Map<String, dynamic> j = {};
+    try {
+      final text = await (await _file(_settingsFile)).readAsString();
+      j = Map<String, dynamic>.from(jsonDecode(text) as Map);
+    } catch (_) {}
+    j['agentIntroPromptDismissed'] = dismissed;
+    await (await _file(_settingsFile)).writeAsString(jsonEncode(j));
+  }
+
   Future<List<CustomWaypoint>> loadCustomWaypoints() async {
     try {
       final text = await (await _file(_customWaypointsFile)).readAsString();
