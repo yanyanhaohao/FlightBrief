@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>航报通 FlightBrief</title>
+  <style>
+    :root { --blue: #1565c0; --text: #222; --muted: #666; }
+    body {
+      font-family: "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 32px 16px 48px;
+      line-height: 1.7;
+      color: var(--text);
+      background: #fafafa;
+    }
+    header {
+      text-align: center;
+      padding: 24px 0 8px;
+      border-bottom: 1px solid #e0e0e0;
+      margin-bottom: 28px;
+    }
+    h1 { font-size: 24px; margin: 0 0 8px; color: var(--blue); }
+    .subtitle { color: var(--muted); font-size: 14px; margin: 0; }
+    h2 { font-size: 17px; margin-top: 1.6em; color: var(--blue); }
+    p, li { font-size: 15px; }
+    ul { padding-left: 1.2em; }
+    a { color: var(--blue); }
+    .card {
+      background: #fff;
+      border: 1px solid #e8e8e8;
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-top: 20px;
+    }
+    footer {
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid #e0e0e0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>航报通 FlightBrief</h1>
+  <p class="subtitle">全程航报通 FlightBrief 移动客户端软件 · V0.1.0</p>
+</header>
+
+<p>航报通是一款面向航空从业人员与爱好者的 Android 航空气象查询工具，提供机场 METAR/TAF、航路 SIGMET/PIREP、收藏与航路保存，以及基于 Open-Meteo 的城市天气与空气质量展示等功能。</p>
+
+<h2>主要功能</h2>
+<ul>
+  <li>全球机场 METAR/TAF 查询与本地解码</li>
+  <li>航路 SIGMET / PIREP 与地图展示</li>
+  <li>收藏机场、保存常用航路</li>
+  <li>智能天气助手（可选配置 LLM API Key）</li>
+  <li>中英双语界面</li>
+</ul>
+
+<div class="card">
+  <strong>隐私与合规</strong>
+  <p style="margin: 8px 0 0;">我们重视用户隐私。请阅读我们的隐私政策了解数据收集与使用方式。</p>
+  <p style="margin: 12px 0 0;"><a href="privacy.html">→ 航报通 隐私政策</a></p>
+</div>
+
+<h2>联系我们</h2>
+<p>
+  开发者：yanyanhaohao<br />
+  项目仓库：<a href="https://github.com/yanyanhaohao/FlightBrief">github.com/yanyanhaohao/FlightBrief</a><br />
+  反馈与隐私相关咨询：请通过 GitHub Issues 联系，或发送邮件至
+  <a href="mailto:yanyanhaohao@users.noreply.github.com">yanyanhaohao@users.noreply.github.com</a>
+</p>
+
+<footer>
+  © 2026 航报通 FlightBrief · Android 7.0+
+</footer>
+
+</body>
+</html>
